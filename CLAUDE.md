@@ -14,6 +14,14 @@ This project is in the **design phase**. Read `docs/README.md` first.
   `docs/decisions/`. Use the next free number and the existing format.
 - `docs/constitution.md` changes only through a decision record.
 
+## Review
+
+- Every pull request against `main` gets an AI review
+  (`.github/workflows/ai-review.yml`,
+  [decision 0010](docs/decisions/0010-ai-review-on-pull-requests.md)).
+- What it checks is in `.claude/review/checklist.md`. Follow the same
+  checklist when reviewing locally.
+
 ## Module order
 
 router → request handling (hooks, loader, action) → server rendering →
