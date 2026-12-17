@@ -14,12 +14,6 @@ record or a contract and is removed from this list.
 - **Enforcing the layer rule.** How to fail the build when a layer imports
   outward — a lint rule, a dependency-graph check, or separate packages.
 
-## Router
-
-See the open questions at the end of the
-[router contract](./contracts/router.md): trailing slash, percent-encoding,
-case sensitivity, catch-all segments, branded `RouteTable`.
-
 ## Pages, loaders and actions
 
 - **Where do `loader` and `action` live?** Options: inside the `.riot` file,
@@ -34,6 +28,15 @@ case sensitivity, catch-all segments, branded `RouteTable`.
 - **Layouts.** How a shared shell around several pages is expressed, and
   whether a layout has its own loader.
 - **Error and not-found pages.**
+
+## Request handling
+
+- **Trailing-slash redirect.** `/about/` redirects to `/about`
+  ([0010](./decisions/0010-one-url-per-page-no-trailing-slash.md)). Still to
+  specify: the status code (308 keeps the method, 301 is the traditional
+  choice) and that the query string is kept.
+- **Files to patterns.** The adapter that maps `pages/` to patterns, including
+  `index` files.
 
 ## Hooks, sessions and authorisation
 
@@ -68,3 +71,5 @@ case sensitivity, catch-all segments, branded `RouteTable`.
   ([0006](./decisions/0006-mpa-first.md)).
 - Static pre-rendering of pages that need no request data.
 - Runtimes other than Node.
+- Catch-all and optional route segments
+  ([router contract](./contracts/router.md)).

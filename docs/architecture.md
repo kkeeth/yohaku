@@ -70,6 +70,7 @@ runs the same contract tests.
 Request
   │
   ├─ 1. match the URL against the route table ── no match ──▶ 404
+  │        (a trailing slash redirects first, see decision 0010)
   │
   ├─ 2. create the request context
   │
