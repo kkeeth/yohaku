@@ -1,0 +1,33 @@
+# Working agreements
+
+This project is in the **design phase**. Read `docs/README.md` first.
+
+## Process
+
+- Work proceeds in this order, one module at a time:
+  **contract → tests → implementation**.
+- Do not write implementation code for a module whose contract in
+  `docs/contracts/` is not marked `Accepted`.
+- Every postcondition and invariant in a contract becomes at least one test.
+  Name the test after the clause it checks (for example `Q4`).
+- A design choice that is not obvious from the code gets a decision record in
+  `docs/decisions/`. Use the next free number and the existing format.
+- `docs/constitution.md` changes only through a decision record.
+
+## Module order
+
+router → request handling (hooks, loader, action) → server rendering →
+hydration → Vite plugin.
+
+## Language
+
+- Everything in the repository (docs, code, comments, commits, pull requests)
+  is written in English.
+- The maintainer discusses design in Japanese. Reply in Japanese in
+  conversation.
+
+## Dependencies
+
+- Allowed: Vite, Riot.js and the official `@riotjs/*` packages.
+- Not allowed without a decision record: a server framework (Hono, Express,
+  h3 and the like).
