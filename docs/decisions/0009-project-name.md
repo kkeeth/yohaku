@@ -4,7 +4,7 @@ Status: Proposed (2026-12-17)
 
 ## Context
 
-`riot-metaframework` is a placeholder. The project needs a name before it is
+`riot-metaframework` was a placeholder. The project needs a name before it is
 published.
 
 ### What the name should do
@@ -16,7 +16,9 @@ published.
    colour, is easier to draw than a name that is a quality.
 3. **Be available on npm.**
 4. **Be easy to say and spell** for people who do not speak Japanese, if the
-   name is Japanese.
+   name is Japanese. A name that is easy to say gets said more often. In
+   practice: consonant-plus-vowel syllables only, no two vowels in a row
+   (`ao`, `oe`), and no final `e`, which English readers leave silent.
 
 A Japanese word is welcome. Hono ("flame") is the precedent: one short
 Japanese noun, an obvious picture, and a plain-English tagline that says what
@@ -45,7 +47,32 @@ npm availability was checked on 2026-12-17.
 | `riotkit` | Riot + kit, after SvelteKit | Says what it is with no explanation | Hard to give its own shape; would derive from Riot's logo | free |
 
 Already taken on npm: `enso`, `sumi`, `shizuku`, `ito`, `hane`, `nagi`,
-`musubi`, `kanso`, `soboku`.
+`musubi`, `kanso`, `soboku`, `noren`, `dashi`, `kiji`, `sugu`, `shoji`,
+`torii`.
+
+### How each candidate is read by English speakers
+
+| Name | Likely reading | Verdict |
+|---|---|---|
+| `kinari` | ki-NAH-ri, like "safari" | Unambiguous |
+| `muku` | MOO-koo | Unambiguous |
+| `yohaku` | yo-HAH-koo, like "haiku" | Clear, slightly long |
+| `sunao` | soo-NOW; `ao` becomes a diphthong | Misread |
+| `hitoe` | "hi-toe"; the final `e` goes silent | Misread |
+
+This rules out `sunao` and `hitoe`.
+
+### Taglines
+
+A name is easier to judge with its tagline than alone.
+
+- `kinari` — "The unbleached web framework for Riot.js."
+- `yohaku` — "Server-first Riot.js. The rest is whitespace."
+
+`kinari` describes a texture: HTML as it is. `yohaku` describes the design
+decision itself: JavaScript is left out unless a component asks for it
+([0001](./0001-server-first-js-opt-in.md)). The `yohaku` tagline also
+survives translation into Japanese; "unbleached" does not.
 
 ### Notes on `riotkit`
 
@@ -61,26 +88,23 @@ SvelteKit. Against it:
 The descriptive job can be done by the tagline and npm keywords instead, the
 way Hono does it: a distinct name, plus "the server-first kit for Riot.js".
 
-## Recommendation
-
-Not yet agreed. The assistant's suggestion, for the maintainer to accept or
-reject:
-
-1. **`kinari`** — it says "simple" without using the word, it is a thing with
-   a colour, and an off-white mark would stand out among framework logos,
-   which are mostly saturated.
-2. **`sunao`** — closest to the design philosophy in words, weaker as a
-   picture.
-
 ## Decision
 
-Pending.
+Provisional: **`yohaku`**.
+
+The maintainer prefers it to `kinari`, which was a reasonable candidate but
+did not feel decisive. The project uses `yohaku` as its working name from now
+on. The decision becomes final, and this record `Accepted`, when the
+maintainer confirms it. Until then the irreversible steps below wait.
 
 ## Consequences
 
-Once decided:
+Done with the provisional decision:
+
+- the working title in `README.md` and `docs/` is `yohaku`.
+
+Once the decision is final:
 
 - rename the GitHub repository and the local directory,
-- replace the working title in `README.md` and `docs/`,
 - reserve the npm package name,
 - remove the "Name" entry from [open questions](../open-questions.md).
