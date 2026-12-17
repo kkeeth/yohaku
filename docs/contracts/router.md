@@ -1,6 +1,6 @@
 # Contract: Router
 
-Status: Draft (2026-12-17)
+Status: Proposed (2026-12-17)
 
 ## Purpose
 
@@ -18,6 +18,9 @@ of this contract.
 - A **parameter segment** is a name in brackets: `[id]`.
 - The **shape** of a pattern is the pattern with every parameter name
   removed: `/users/[id]` and `/users/[name]` both have the shape `/users/[]`.
+- The **segments of a pathname** are the pieces between its `/` characters.
+  `/` has none. `/about/` has two: `about` and an empty one.
+- A **decoded segment** is a pathname segment after `decodeURIComponent`.
 
 ```
 /users/[id]/posts        pattern
@@ -35,8 +38,11 @@ interface Route {
   readonly pattern: string
 }
 
+declare const routeTableBrand: unique symbol
+
 interface RouteTable {
   readonly routes: readonly Route[]
+  readonly [routeTableBrand]: true
 }
 
 interface Match {
@@ -51,6 +57,10 @@ function match(table: RouteTable, pathname: string): Match | null
 
 Validation happens once, in `createRouteTable`. `match` can then assume a
 valid table.
+
+`RouteTable` is a branded type. The brand exists only in the type system, so
+an object literal is not a `RouteTable` and only `createRouteTable` can make
+one. This lets the compiler check P8.
 
 ## `createRouteTable`
 
@@ -78,34 +88,51 @@ table must stop the application at start-up. A violation throws a
 
 ### Preconditions
 
-- **P8.** `table` was returned by `createRouteTable`.
+- **P8.** `table` was returned by `createRouteTable`. The branded type
+  enforces this at compile time; there is no run-time check.
 - **P9.** `pathname` starts with `/`.
 - **P10.** `pathname` contains neither `?` nor `#`. The caller passes
   `new URL(request.url).pathname`, not the whole URL.
 
 ### Postconditions
 
-A route **matches** a pathname when both have the same number of segments,
-every static segment equals the pathname segment in the same position, and
-every parameter segment faces a non-empty pathname segment.
+A pathname is **decodable** when every one of its segments can be decoded.
+
+A route **matches** a pathname when the pathname is decodable, both have the
+same number of segments, every static segment equals the decoded segment in
+the same position, and every parameter segment faces a non-empty decoded
+segment. Comparison is exact and case-sensitive.
+
+Decoding happens after splitting, so an encoded slash (`%2F`) never separates
+segments ([0011](../decisions/0011-route-parameters-are-decoded.md)).
 
 - **Q3.** The result is `null` if and only if no route in the table matches.
 - **Q4.** If the result is not `null`, `result.route` is a route of the table
   and it matches `pathname`.
 - **Q5.** `result.params` has exactly the parameter names of
   `result.route.pattern` as its keys — no more, no fewer.
-- **Q6.** Each value in `result.params` is the pathname segment in the
+- **Q6.** Each value in `result.params` is the decoded segment in the
   position of that parameter.
 - **Q7.** Replacing each parameter segment of `result.route.pattern` with its
-  value from `result.params` yields `pathname`.
+  value from `result.params` yields the decoded segments of `pathname`, in
+  order.
 - **Q8.** When several routes match, the result is the most specific one.
   Compare two matching routes segment by segment from the left; at the first
   position where one has a static segment and the other a parameter, the one
   with the static segment is more specific.
 
+- **Q9.** If `pathname` is not decodable, the result is `null`.
+- **Q10.** If `pathname` is not `/` and ends with `/`, the result is `null`.
+
 Q8 always picks exactly one route. Two different routes that match the same
 pathname have the same length and, because of P7, different shapes, so there
 is a first position where one is static and the other is a parameter.
+
+Q9 and Q10 follow from the definition of "matches" and from Q3. They are
+stated separately because other modules rely on them: request handling
+redirects a trailing slash
+([0010](../decisions/0010-one-url-per-page-no-trailing-slash.md)), and a
+malformed path must end as a 404, not as an exception.
 
 ### Invariants
 
@@ -131,6 +158,7 @@ Each row becomes a test named after its clause.
 | P4 | `/users/[id` | throws |
 | P4 | `/users/user-[id]` | throws |
 | P5 | `/users/[1d]` | throws |
+| P5 | `/docs/[...rest]` | throws (catch-all is not supported) |
 | P6 | `/[id]/posts/[id]` | throws |
 | P7 | `/users/[id]`, `/users/[name]` | throws |
 | P7 | `/about`, `/about` | throws |
@@ -146,13 +174,20 @@ Table for these cases, unless stated: `/`, `/about`, `/users/new`,
 | Q3 | `/missing` | `null` |
 | Q3 | `/users` | `null` (segment count differs) |
 | Q3 | `/users/1/posts` | `null` (segment count differs) |
+| Q3 | `/About` | `null` (case differs) |
 | Q4 | `/` | route `/`, params `{}` |
 | Q4 | `/about` | route `/about`, params `{}` |
 | Q5, Q6 | `/users/42` | route `/users/[id]`, params `{ id: '42' }` |
 | Q5, Q6 | `/users/42/posts/7` | params `{ id: '42', postId: '7' }` |
-| Q7 | every non-null case above | substituting params gives the pathname back |
+| Q6 | `/users/a%20b` | params `{ id: 'a b' }` |
+| Q6 | `/users/a%2Fb` | route `/users/[id]`, params `{ id: 'a/b' }` (one segment) |
+| Q4 | `/caf%C3%A9` with table `/café` | route `/café` |
+| Q7 | every non-null case above | substituting params gives the decoded segments back |
 | Q8 | `/users/new` | route `/users/new`, not `/users/[id]` |
 | Q8 | `/a/b` with table `/[x]/b`, `/a/[y]` | route `/a/[y]` (static at the first differing position) |
+| Q9 | `/users/%E0%A4%A` | `null` |
+| Q10 | `/about/` | `null` |
+| Q10 | `/users/42/` | `null` |
 | I1 | any | two calls give equal results |
 | I2 | any, with the patterns shuffled | same result as unshuffled |
 | I3 | any | table is deeply equal before and after |
@@ -160,22 +195,21 @@ Table for these cases, unless stated: `/`, `/about`, `/users/new`,
 Q7 and I2 are good candidates for property-based tests: generate a table and a
 pathname, and check the clause for all of them.
 
+## Not in this version
+
+- **Catch-all segments** (`[...rest]`, matching any number of segments). No
+  current need. Adding them changes the definition of "matches" and extends
+  Q8. Until then P5 rejects the syntax, so it stays free for later.
+- **Optional segments and groups.** No current need.
+
 ## Open questions
 
-These are deliberately not settled in this draft. Each needs an answer before
-the contract can be `Accepted`.
+None. The questions of the draft were settled as follows.
 
-1. **Trailing slash.** Is `/about/` the same page as `/about`, a redirect, or
-   a 404? The draft makes it a non-match (`null`), leaving the policy to the
-   application layer.
-2. **Percent-encoding.** Is `params.id` for `/users/a%20b` the raw `a%20b` or
-   the decoded `a b`? Decoding breaks Q7 as written, so the clause would need
-   rewording.
-3. **Case sensitivity.** The draft is case-sensitive: `/About` does not match
-   `/about`.
-4. **Catch-all segments.** `[...rest]` matching any number of segments is
-   common (for example a 404 page or a docs tree). It is left out of the first
-   version; adding it changes the definition of "matches" and extends Q8.
-5. **Optional segments and groups.** Left out. No current need.
-6. **P8 enforcement.** Should `RouteTable` be an opaque branded type so that
-   P8 is checked by the compiler?
+| Question | Answer |
+|---|---|
+| Trailing slash | Matches nothing (Q10). Request handling redirects ([0010](../decisions/0010-one-url-per-page-no-trailing-slash.md)) |
+| Percent-encoding | Parameters are decoded ([0011](../decisions/0011-route-parameters-are-decoded.md)) |
+| Case sensitivity | Case-sensitive |
+| Catch-all, optional segments | Not in this version |
+| P8 enforcement | Branded `RouteTable` type |
