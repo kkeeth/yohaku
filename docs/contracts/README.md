@@ -36,4 +36,4 @@ Every contract has these sections.
 
 | Module | Layer | Status |
 |---|---|---|
-| [Router](./router.md) | core | Draft |
+| [Router](./router.md) | core | Accepted |

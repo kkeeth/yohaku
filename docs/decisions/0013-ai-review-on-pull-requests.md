@@ -1,4 +1,4 @@
-# 0010. AI review on pull requests
+# 0013. AI review on pull requests
 
 Status: Proposed (2026-12-17)
 

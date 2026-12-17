@@ -18,7 +18,7 @@ This project is in the **design phase**. Read `docs/README.md` first.
 
 - Every pull request against `main` gets an AI review
   (`.github/workflows/ai-review.yml`,
-  [decision 0010](docs/decisions/0010-ai-review-on-pull-requests.md)).
+  [decision 0013](docs/decisions/0013-ai-review-on-pull-requests.md)).
 - What it checks is in `.claude/review/checklist.md`. Follow the same
   checklist when reviewing locally.
 

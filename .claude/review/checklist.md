@@ -124,7 +124,7 @@ For a change under `.github/` or `.claude/`:
   the pull request interpolated into a `run:` script)?
 - Does the change weaken this review (a wider tool allow list, a removed
   aspect, a path that lets a failed review pass)? See the guarantees in
-  `docs/decisions/0010-ai-review-on-pull-requests.md`.
+  `docs/decisions/0013-ai-review-on-pull-requests.md`.
 
 ## Severity
 
