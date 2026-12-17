@@ -52,10 +52,10 @@ interface Match {
 
 function createRouteTable(patterns: readonly string[]): RouteTable
 
-function match(table: RouteTable, pathname: string): Match | null
+function matchRoute(table: RouteTable, pathname: string): Match | null
 ```
 
-Validation happens once, in `createRouteTable`. `match` can then assume a
+Validation happens once, in `createRouteTable`. `matchRoute` can then assume a
 valid table.
 
 `RouteTable` is a branded type. The brand exists only in the type system, so
@@ -84,7 +84,7 @@ table must stop the application at start-up. A violation throws a
 - **Q1.** The table contains exactly one route per input pattern.
 - **Q2.** Each route's `pattern` equals the input pattern it came from.
 
-## `match`
+## `matchRoute`
 
 ### Preconditions
 
@@ -136,12 +136,12 @@ malformed path must end as a 404, not as an exception.
 
 ### Invariants
 
-- **I1.** `match` is deterministic: the same table and pathname always give an
+- **I1.** `matchRoute` is deterministic: the same table and pathname always give an
   equal result.
 - **I2.** The result does not depend on the order of the patterns passed to
   `createRouteTable`.
-- **I3.** `match` does not modify `table`.
-- **I4.** `match` performs no I/O and reads no state other than its arguments.
+- **I3.** `matchRoute` does not modify `table`.
+- **I4.** `matchRoute` performs no I/O and reads no state other than its arguments.
 
 ## Test cases
 
@@ -164,7 +164,7 @@ Each row becomes a test named after its clause.
 | P7 | `/about`, `/about` | throws |
 | Q1, Q2 | `/`, `/about`, `/users/[id]` | table with those three patterns |
 
-### `match`
+### `matchRoute`
 
 Table for these cases, unless stated: `/`, `/about`, `/users/new`,
 `/users/[id]`, `/users/[id]/posts/[postId]`.

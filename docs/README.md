@@ -47,3 +47,4 @@ Decisions and contracts carry a status line.
 | [0009](./decisions/0009-project-name.md) | Project name | Proposed (provisionally `yohaku`) |
 | [0010](./decisions/0010-one-url-per-page-no-trailing-slash.md) | One URL per page, without a trailing slash | Accepted |
 | [0011](./decisions/0011-route-parameters-are-decoded.md) | Route parameters are decoded | Accepted |
+| [0012](./decisions/0012-rename-match-to-matchroute.md) | The router's lookup function is `matchRoute` | Accepted |

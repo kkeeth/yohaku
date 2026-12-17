@@ -7,7 +7,7 @@ plugin may break them. A feature that cannot be built without breaking one is
 not built.
 
 They are different from the invariants inside a module contract. A module
-invariant describes one module ("`match` is deterministic"). A constitutional
+invariant describes one module ("`matchRoute` is deterministic"). A constitutional
 invariant describes every application built with the framework.
 
 ## 1. Server-only code never reaches the browser
