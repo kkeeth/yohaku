@@ -44,4 +44,4 @@ Decisions and contracts carry a status line.
 | [0006](./decisions/0006-mpa-first.md) | Multi-page first, client navigation later | Accepted |
 | [0007](./decisions/0007-onion-architecture-three-layers.md) | Onion architecture with three layers | Accepted |
 | [0008](./decisions/0008-contract-first-tdd.md) | Contract first, then tests, then code | Accepted |
-| [0009](./decisions/0009-project-name.md) | Project name | Proposed |
+| [0009](./decisions/0009-project-name.md) | Project name | Proposed (provisionally `yohaku`) |

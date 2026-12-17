@@ -5,8 +5,9 @@ record or a contract and is removed from this list.
 
 ## Project
 
-- **Name.** `riot-metaframework` is a placeholder. Candidates are under
-  discussion in a pull request.
+- **Name.** `yohaku` is the provisional choice
+  ([0009](./decisions/0009-project-name.md)). Not final; the repository is
+  still called `riot-metaframework`.
 - **Licence.** Presumably MIT, like `riot-composables`. Not yet added.
 - **Tooling.** Test runner (Vitest is the natural fit with Vite), package
   manager, lint and format.
