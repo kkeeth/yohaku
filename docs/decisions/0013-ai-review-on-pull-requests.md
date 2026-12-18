@@ -25,7 +25,7 @@ The workflow is not a framework module, so it has no file in
 
 ### Preconditions
 
-- **P1.** The repository secret `CLAUDE_CODE_AUTH_TOKEN` holds a valid Claude
+- **P1.** The repository secret `CLAUDE_CODE_OAUTH_TOKEN` holds a valid Claude
   subscription token.
 - **P2.** The workflow is triggered by `pull_request`, never by
   `pull_request_target`.
