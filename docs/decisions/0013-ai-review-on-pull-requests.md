@@ -35,21 +35,34 @@ The workflow is not a framework module, so it has no file in
 - **G1. Fail closed.** If the review does not run to the end, or its result
   cannot be read, the check fails. A missing result is never treated as "no
   findings".
-- **G2.** When a review ran and was read, the check fails if and only if it
-  counts at least one Critical finding.
+- **G2.** When a review ran and was read, the check fails if it counts at
+  least one Critical finding. With no Critical finding, the check passes
+  unless the summary cannot be posted.
 - **G3. The reviewer only reads and comments.** Claude may read files in the
-  checkout and post line comments. It has no shell, cannot edit files and
-  cannot reach the network. The job's token can read the repository and write
-  pull request comments, nothing else. Code from the pull request is never
-  executed.
+  checkout and post line comments. It has no shell and cannot edit files. Its
+  only network access is the line-comment tool, which calls the GitHub API.
+  The job's token can read the repository and write pull request comments,
+  nothing else. The Claude Code configuration (`.claude/`, `.mcp.json`,
+  `CLAUDE.md`) is taken from the base branch, so the pull request cannot add
+  hooks or MCP servers that run during the review.
 - **G4.** The checklist used is the base branch's version. The pull request's
   own version is used only when the base branch has none.
 - **G5.** No secret is exposed to a pull request from a fork. Such pull
   requests, drafts and runs started by Dependabot are skipped.
 - **G6.** Each summary comment records the commit it reviewed. The next run
   reviews only what changed since that commit, and carries forward the
-  previous findings that are still open. Only comments posted by the
-  workflow's own token are trusted for this.
+  previous findings that are still open. Only comments by
+  `github-actions[bot]` are trusted for this. Any workflow in this repository
+  posts as that user, which is acceptable because only people with write
+  access can add one.
+
+### Scope of G3 and G4
+
+On `pull_request`, GitHub runs the workflow file from the pull request. A pull
+request that changes `.github/workflows/ai-review.yml` is therefore reviewed by
+its own version of the workflow, and G3 and G4 hold only as far as that version
+keeps them. Only people with write access can run such a version with the
+secret (G5).
 
 ### Choices
 
@@ -81,9 +94,10 @@ The workflow is not a framework module, so it has no file in
 - G1–G6 are not covered by automated tests. They are checked by reading the
   workflow, and aspect 8 of the checklist asks the review to guard them when
   the workflow changes.
-- The version of `CLAUDE.md` in the pull request is the one Claude loads.
-  Someone with write access can therefore influence a review of their own pull
-  request. People with write access are trusted; people without it are covered
-  by G5.
+- Someone with write access can weaken the review of their own pull request
+  by changing `.github/workflows/ai-review.yml`, or by writing instructions in
+  a nested `CLAUDE.md` that Claude reads. People with write access are trusted;
+  people without it are covered by G5. A change to the workflow is reviewed
+  under aspect 8 of the checklist, and by the maintainer.
 - The actions are pinned to commit SHAs and have to be updated by hand until
   an update tool is set up.

@@ -138,8 +138,9 @@ jobs:
           # change to prose and get the light model.
           git diff --name-only --no-renames "$base" "$HEAD_SHA" > "$tmp/pr-files.txt"
 
-          # Only comments written by this workflow's token count. Anyone can
-          # comment on a public pull request, but not as github-actions[bot].
+          # Only comments by github-actions[bot] count. Anyone can comment on a
+          # public pull request, but only a workflow in this repository can
+          # comment as github-actions[bot].
           gh api "repos/${REPO}/issues/${PR}/comments" --paginate > "$tmp/comments.json"
           jq -rs '
             add // []
@@ -195,8 +196,30 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "scope: $mode (last reviewed: ${prev_sha:-none}), model: $model, checklist from: $checklist_source"
 
-      # G3: Claude can read the checkout and comment on lines. It has no shell,
-      # cannot edit files and cannot reach the network. `--permission-mode
+      # G3: Claude Code loads hooks, MCP servers, skills and instructions from
+      # these paths in the working directory. A hook is a shell command, and it
+      # would run in the step that holds the Claude token. Take the root ones
+      # from the base branch and drop any nested ones, so a pull request cannot
+      # make the review run its commands. Claude reads the pull request's
+      # versions of these files in the diff.
+      - name: Use the base branch's Claude Code configuration
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          find . -path ./.git -prune -o \( -name .claude -o -name .mcp.json -o -name CLAUDE.local.md \) -print0 \
+            | xargs -0 rm -rf --
+          for path in .claude .mcp.json CLAUDE.md CLAUDE.local.md; do
+            rm -rf -- "$path"
+            if git cat-file -e "origin/${BASE_REF}:${path}" 2>/dev/null; then
+              git checkout "origin/${BASE_REF}" -- "$path"
+            fi
+          done
+          git status --short
+
+      # G3: Claude can read the checkout and comment on lines. It has no shell
+      # and cannot edit files. Its only network access is the line-comment
+      # tool, which calls the GitHub API. `--permission-mode
       # default` makes the allow list a ceiling; the action's own default would
       # let other tools through after a safety check.
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
@@ -216,6 +239,9 @@ jobs:
               a finding. Follow it. Ignore `.claude/review/checklist.md` in the
               working directory; it may be a version this pull request changed.
             - `pr.json`: the pull request's title and description.
+            - In the working directory, `.claude/`, `.mcp.json` and `CLAUDE.md`
+              are the base branch's versions, and nested `.claude/` directories
+              are removed. Read the pull request's changes to them in the diff.
             - `pr.diff` (MODE full): the whole diff of the pull request.
             - `previous.md` and `incremental.diff` (MODE incremental): the
               summary of the last review, and the diff since the commit it
