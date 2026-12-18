@@ -6,12 +6,16 @@ record or a contract and is removed from this list.
 ## Project
 
 - **Name.** `yohaku` is the provisional choice
-  ([0009](./decisions/0009-project-name.md)). Not final; the repository is
-  still called `riot-metaframework`.
+  ([0009](./decisions/0009-project-name.md)). Not final, although the
+  repository is already called `yohaku`.
 - **Licence.** Presumably MIT, like `riot-composables`. Not yet added.
 - **Tooling.** Lint and format. The package manager, test runner and
   language are settled
   ([0013](./decisions/0013-tooling-pnpm-vitest-typescript.md)).
+- **Release notes.** Wanted once enough is built to be worth announcing,
+  at the latest with the first version published to npm. Still to decide:
+  where they live (`CHANGELOG.md`, GitHub Releases, or both), the format,
+  and whether they are written by hand or generated from commit messages.
 - **Enforcing the layer rule.** How to fail the build when a layer imports
   outward — a lint rule, a dependency-graph check, or separate packages.
 
