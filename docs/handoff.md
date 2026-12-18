@@ -16,9 +16,12 @@ delete what is no longer true.
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
 
-- Decisions 0001–0013 are recorded in [`decisions/`](./decisions/).
+- Decisions 0001–0014 are recorded in [`decisions/`](./decisions/).
+- Every pull request against `main` gets an AI review
+  ([0013](./decisions/0013-ai-review-on-pull-requests.md)). Its checklist is
+  `.claude/review/checklist.md`.
 - Tooling is pnpm, Vitest on Node, and TypeScript
-  ([0013](./decisions/0013-tooling-pnpm-vitest-typescript.md)). Run
+  ([0014](./decisions/0014-tooling-pnpm-vitest-typescript.md)). Run
   `pnpm install`, then `pnpm test` and `pnpm typecheck`.
 - The router tests, tooling and implementation were proposed in pull
   request #5. If it is not merged yet, the work is on the branch

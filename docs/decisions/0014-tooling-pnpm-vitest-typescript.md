@@ -1,4 +1,4 @@
-# 0013. Tooling: pnpm, Vitest and TypeScript
+# 0014. Tooling: pnpm, Vitest and TypeScript
 
 Status: Accepted (2026-12-18)
 

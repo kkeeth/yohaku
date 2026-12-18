@@ -15,6 +15,14 @@ This project is in the **design phase**. Read `docs/README.md` first, then
   `docs/decisions/`. Use the next free number and the existing format.
 - `docs/constitution.md` changes only through a decision record.
 
+## Review
+
+- Every pull request against `main` gets an AI review
+  (`.github/workflows/ai-review.yml`,
+  [decision 0013](docs/decisions/0013-ai-review-on-pull-requests.md)).
+- What it checks is in `.claude/review/checklist.md`. Follow the same
+  checklist when reviewing locally.
+
 ## Module order
 
 router → request handling (hooks, loader, action) → server rendering →
@@ -31,7 +39,7 @@ hydration → Vite plugin.
 
 - Allowed: Vite, Riot.js and the official `@riotjs/*` packages.
 - Allowed for development only: TypeScript and Vitest
-  (`docs/decisions/0013-tooling-pnpm-vitest-typescript.md`).
+  (`docs/decisions/0014-tooling-pnpm-vitest-typescript.md`).
 - Package manager: pnpm. Run tests with `pnpm test` and type checks with
   `pnpm typecheck`.
 - Not allowed without a decision record: a server framework (Hono, Express,

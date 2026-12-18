@@ -11,7 +11,7 @@ record or a contract and is removed from this list.
 - **Licence.** Presumably MIT, like `riot-composables`. Not yet added.
 - **Tooling.** Lint and format. The package manager, test runner and
   language are settled
-  ([0013](./decisions/0013-tooling-pnpm-vitest-typescript.md)).
+  ([0014](./decisions/0014-tooling-pnpm-vitest-typescript.md)).
 - **Release notes.** Wanted once enough is built to be worth announcing,
   at the latest with the first version published to npm. Still to decide:
   where they live (`CHANGELOG.md`, GitHub Releases, or both), the format,
