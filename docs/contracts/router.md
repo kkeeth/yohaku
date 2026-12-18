@@ -94,6 +94,12 @@ table must stop the application at start-up. A violation throws a
 - **P10.** `pathname` contains neither `?` nor `#`. The caller passes
   `new URL(request.url).pathname`, not the whole URL.
 
+P9 and P10 are checked on every call, in production too, and a violation
+throws a `ContractError` naming the clause and the pathname. The checks cost
+almost nothing, and without them a bad pathname gives a wrong match instead
+of an error: `about` would match `/about`, and `/users/42?tab=1` would give
+`id` the value `42?tab=1`.
+
 ### Postconditions
 
 A pathname is **decodable** when every one of its segments can be decoded.
@@ -171,6 +177,9 @@ Table for these cases, unless stated: `/`, `/about`, `/users/new`,
 
 | Clause | Pathname | Expected |
 |---|---|---|
+| P9 | `about` | throws |
+| P10 | `/users/42?tab=1` | throws |
+| P10 | `/about#team` | throws |
 | Q3 | `/missing` | `null` |
 | Q3 | `/users` | `null` (segment count differs) |
 | Q3 | `/users/1/posts` | `null` (segment count differs) |
@@ -204,7 +213,14 @@ pathname, and check the clause for all of them.
 
 ## Open questions
 
-None. The questions of the draft were settled as follows.
+1. **P5 and reserved words.** "A valid JavaScript identifier" can be read two
+   ways. The implementation accepts any identifier *name*, which includes
+   reserved words such as `class`; `/tags/[class]` is a valid pattern. That
+   is harmless as long as a parameter name is only a property key
+   (`params.class`). Decide whether P5 should say so, or reject reserved
+   words.
+
+The questions of the draft were settled as follows.
 
 | Question | Answer |
 |---|---|

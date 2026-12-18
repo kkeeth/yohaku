@@ -10,7 +10,7 @@ delete what is no longer true.
 
 | Module | Contract | Tests | Code |
 |---|---|---|---|
-| Router | Accepted | 67, all passing | `src/core/router.ts` |
+| Router | Accepted | 72, all passing | `src/core/router.ts` |
 | Request handling | not started | — | — |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
@@ -62,9 +62,8 @@ and actions" and "Hooks, sessions and authorisation".
 - **Release notes.** Wanted from the first npm release onwards; details are
   in the open questions.
 - **Router, possible follow-ups.** `matchRoute` parses every pattern on each
-  call; pre-parse if it shows up in a profile. P5 accepts reserved words
-  such as `class` as parameter names; tighten the contract if that should be
-  an error.
+  call; pre-parse if it shows up in a profile. Whether P5 should reject
+  reserved words such as `class` is an open question in the router contract.
 
 ## Working with the maintainer
 

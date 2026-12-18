@@ -59,15 +59,19 @@ function permutations<T>(items: readonly T[]): T[][] {
   )
 }
 
-function expectViolation(clause: string, patterns: readonly string[]): void {
+function expectContractError(clause: string, call: () => unknown): void {
   let thrown: unknown
   try {
-    createRouteTable(patterns)
+    call()
   } catch (error) {
     thrown = error
   }
   expect(thrown).toBeInstanceOf(ContractError)
   expect((thrown as ContractError).clause).toBe(clause)
+}
+
+function expectViolation(clause: string, patterns: readonly string[]): void {
+  expectContractError(clause, () => createRouteTable(patterns))
 }
 
 afterEach(() => {
@@ -128,6 +132,9 @@ describe('createRouteTable', () => {
       )
     })
 
+    // The contract says these checks also run in production. The code has
+    // no development-only guard at all; the stub is here so that this test
+    // fails if someone wraps the checks in one keyed on NODE_ENV.
     test('P1-P7: violations are reported in production too', () => {
       vi.stubEnv('NODE_ENV', 'production')
       expectViolation('P1', ['about'])
@@ -156,12 +163,40 @@ describe('createRouteTable', () => {
 
 describe('matchRoute', () => {
   describe('preconditions', () => {
+    // This test cannot fail under Vitest, which does not check types. The
+    // clause is checked by `pnpm typecheck`: if the brand were removed, the
+    // `@ts-expect-error` below would itself become an error.
     test('P8: an object literal is not a RouteTable (checked by tsc)', () => {
       const typeOnly = (): void => {
         // @ts-expect-error P8: only createRouteTable can make a RouteTable.
         matchRoute({ routes: [] }, '/')
       }
       expect(typeOnly).toBeTypeOf('function')
+    })
+
+    test('P9: a pathname that does not start with "/" is rejected', () => {
+      expectContractError('P9', () => matchRoute(table, 'about'))
+    })
+
+    test('P10: a pathname with a query string is rejected', () => {
+      expectContractError('P10', () => matchRoute(table, '/users/42?tab=1'))
+    })
+
+    test('P10: a pathname with a fragment is rejected', () => {
+      expectContractError('P10', () => matchRoute(table, '/about#team'))
+    })
+
+    test('P9, P10: the error message names the pathname', () => {
+      expect(() => matchRoute(table, '/users/42?tab=1')).toThrow(
+        '/users/42?tab=1',
+      )
+    })
+
+    // Same reasoning as the P1-P7 production test above.
+    test('P9, P10: violations are reported in production too', () => {
+      vi.stubEnv('NODE_ENV', 'production')
+      expectContractError('P9', () => matchRoute(table, 'about'))
+      expectContractError('P10', () => matchRoute(table, '/about#team'))
     })
   })
 
@@ -303,7 +338,7 @@ describe('matchRoute', () => {
 
     test('I3: matching does not modify the table', () => {
       const fresh = createRouteTable(PATTERNS)
-      const before = structuredClone(fresh)
+      const before: unknown = JSON.parse(JSON.stringify(fresh))
       for (const pathname of ALL_PATHNAMES) matchRoute(fresh, pathname)
       expect(fresh).toEqual(before)
     })

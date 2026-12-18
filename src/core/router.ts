@@ -121,6 +121,17 @@ function tryRoute(route: Route, decoded: readonly string[]): Candidate | null {
 }
 
 export function matchRoute(table: RouteTable, pathname: string): Match | null {
+  // P9 and P10 are checked in production too; see the contract for why.
+  if (!pathname.startsWith('/')) {
+    throw new ContractError('P9', `pathname "${pathname}" must start with "/"`)
+  }
+  if (pathname.includes('?') || pathname.includes('#')) {
+    throw new ContractError(
+      'P10',
+      `pathname "${pathname}" must not contain "?" or "#"`,
+    )
+  }
+
   const decoded = decodeSegments(pathname)
   if (decoded === null) return null // Q9
 
