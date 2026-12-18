@@ -2,7 +2,8 @@
 
 A small, server-first application framework for [Riot.js](https://riot.js.org).
 
-> **Status: design phase.** There is no implementation yet. The name is
+> **Status: design phase.** There is no implementation yet; the router's
+> tests exist and fail until the router is written. The name is
 > provisional: *yohaku* (余白) is the empty space left on a page. See
 > [decision 0009](./docs/decisions/0009-project-name.md).
 

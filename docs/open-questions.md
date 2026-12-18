@@ -9,8 +9,9 @@ record or a contract and is removed from this list.
   ([0009](./decisions/0009-project-name.md)). Not final; the repository is
   still called `riot-metaframework`.
 - **Licence.** Presumably MIT, like `riot-composables`. Not yet added.
-- **Tooling.** Test runner (Vitest is the natural fit with Vite), package
-  manager, lint and format.
+- **Tooling.** Lint and format. The package manager, test runner and
+  language are settled
+  ([0013](./decisions/0013-tooling-pnpm-vitest-typescript.md)).
 - **Enforcing the layer rule.** How to fail the build when a layer imports
   outward — a lint rule, a dependency-graph check, or separate packages.
 

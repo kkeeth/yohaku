@@ -29,5 +29,9 @@ hydration → Vite plugin.
 ## Dependencies
 
 - Allowed: Vite, Riot.js and the official `@riotjs/*` packages.
+- Allowed for development only: TypeScript and Vitest
+  (`docs/decisions/0013-tooling-pnpm-vitest-typescript.md`).
+- Package manager: pnpm. Run tests with `pnpm test` and type checks with
+  `pnpm typecheck`.
 - Not allowed without a decision record: a server framework (Hono, Express,
   h3 and the like).
