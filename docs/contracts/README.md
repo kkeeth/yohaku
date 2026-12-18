@@ -35,6 +35,6 @@ Every contract has these sections.
 
 ## Index
 
-| Module | Layer | Status |
-|---|---|---|
-| [Router](./router.md) | core | Accepted |
+| Module | Layer | Status | Code |
+|---|---|---|---|
+| [Router](./router.md) | core | Accepted | `src/core/router.ts` |
