@@ -12,6 +12,7 @@ documents, not the other way round.
    they were made.
 4. [Contracts](./contracts/README.md) — one file per module.
 5. [Open questions](./open-questions.md) — what still needs a decision.
+6. [Handoff](./handoff.md) — where the work stands and what comes next.
 
 ## How the documents relate
 

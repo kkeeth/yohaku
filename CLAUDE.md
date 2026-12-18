@@ -1,6 +1,7 @@
 # Working agreements
 
-This project is in the **design phase**. Read `docs/README.md` first.
+This project is in the **design phase**. Read `docs/README.md` first, then
+`docs/handoff.md` for the current state and the next step.
 
 ## Process
 
