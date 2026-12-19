@@ -83,8 +83,9 @@ For a change under `docs/contracts/`:
 - Does the application layer reach the outside world other than through a
   port?
 - Is a dependency added other than Vite, Riot.js and the official `@riotjs/*`
-  packages? A server framework (Hono, Express, h3 and the like) needs a
-  decision record.
+  packages? TypeScript and Vitest are allowed as development dependencies
+  (`docs/decisions/0014-tooling-pnpm-vitest-typescript.md`). A server
+  framework (Hono, Express, h3 and the like) needs a decision record.
 
 ### 6. Correctness and robustness
 

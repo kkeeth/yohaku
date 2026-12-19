@@ -25,15 +25,16 @@ Every contract has these sections.
 - **Every `Q` and `I` has at least one test**, named after it:
   `test('Q4: a static segment beats a parameter', …)`.
 - **A violated precondition is the caller's bug.** In development the module
-  throws a `ContractError` naming the clause. The module's behaviour in
-  production when a precondition is violated is unspecified, unless the
-  contract says otherwise.
+  throws a `ContractError` naming the clause: its `clause` property holds
+  the identifier (`'P1'`), and its message includes the offending input. The
+  module's behaviour in production when a precondition is violated is
+  unspecified, unless the contract says otherwise.
 - **A violated postcondition or invariant is this module's bug.**
 - Module invariants are local. The framework-wide invariants are in the
   [constitution](../constitution.md).
 
 ## Index
 
-| Module | Layer | Status |
-|---|---|---|
-| [Router](./router.md) | core | Accepted |
+| Module | Layer | Status | Code |
+|---|---|---|---|
+| [Router](./router.md) | core | Accepted | `src/core/router.ts` |

@@ -12,6 +12,7 @@ documents, not the other way round.
    they were made.
 4. [Contracts](./contracts/README.md) — one file per module.
 5. [Open questions](./open-questions.md) — what still needs a decision.
+6. [Handoff](./handoff.md) — where the work stands and what comes next.
 
 ## How the documents relate
 
@@ -49,3 +50,5 @@ Decisions and contracts carry a status line.
 | [0011](./decisions/0011-route-parameters-are-decoded.md) | Route parameters are decoded | Accepted |
 | [0012](./decisions/0012-rename-match-to-matchroute.md) | The router's lookup function is `matchRoute` | Accepted |
 | [0013](./decisions/0013-ai-review-on-pull-requests.md) | AI review on pull requests | Proposed |
+| [0014](./decisions/0014-tooling-pnpm-vitest-typescript.md) | Tooling: pnpm, Vitest and TypeScript | Accepted |
+| [0015](./decisions/0015-cheap-precondition-checks-stay-in-production.md) | Cheap precondition checks may stay in production | Accepted |

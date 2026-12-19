@@ -1,6 +1,7 @@
 # Working agreements
 
-This project is in the **design phase**. Read `docs/README.md` first.
+This project is in the **design phase**. Read `docs/README.md` first, then
+`docs/handoff.md` for the current state and the next step.
 
 ## Process
 
@@ -37,5 +38,9 @@ hydration → Vite plugin.
 ## Dependencies
 
 - Allowed: Vite, Riot.js and the official `@riotjs/*` packages.
+- Allowed for development only: TypeScript and Vitest
+  (`docs/decisions/0014-tooling-pnpm-vitest-typescript.md`).
+- Package manager: pnpm. Run tests with `pnpm test` and type checks with
+  `pnpm typecheck`.
 - Not allowed without a decision record: a server framework (Hono, Express,
   h3 and the like).

@@ -6,11 +6,22 @@ record or a contract and is removed from this list.
 ## Project
 
 - **Name.** `yohaku` is the provisional choice
-  ([0009](./decisions/0009-project-name.md)). Not final; the repository is
-  still called `riot-metaframework`.
+  ([0009](./decisions/0009-project-name.md)). Not final, although the
+  repository is already called `yohaku`.
 - **Licence.** Presumably MIT, like `riot-composables`. Not yet added.
-- **Tooling.** Test runner (Vitest is the natural fit with Vite), package
-  manager, lint and format.
+- **Tooling.** Lint and format. The package manager, test runner and
+  language are settled
+  ([0014](./decisions/0014-tooling-pnpm-vitest-typescript.md)).
+- **Release notes.** Wanted once enough is built to be worth announcing,
+  at the latest with the first version published to npm. Still to decide:
+  where they live (`CHANGELOG.md`, GitHub Releases, or both), the format,
+  and whether they are written by hand or generated from commit messages.
+- **Development-only checks.** The contract rules say a violated
+  precondition throws in development. No module has needed a check that is
+  absent from production yet: the router's are cheap and stay in production
+  ([0015](./decisions/0015-cheap-precondition-checks-stay-in-production.md)).
+  How "development" is detected and how such checks are removed from a
+  production build is undecided.
 - **Enforcing the layer rule.** How to fail the build when a layer imports
   outward — a lint rule, a dependency-graph check, or separate packages.
 
