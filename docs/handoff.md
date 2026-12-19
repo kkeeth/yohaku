@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 A note for whoever continues the work, human or assistant. It records where
 things stand and what comes next. Update it at the end of a working session;
@@ -16,7 +16,7 @@ delete what is no longer true.
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
 
-- Decisions 0001–0014 are recorded in [`decisions/`](./decisions/).
+- Decisions 0001–0015 are recorded in [`decisions/`](./decisions/).
 - Every pull request against `main` gets an AI review
   ([0013](./decisions/0013-ai-review-on-pull-requests.md)). Its checklist is
   `.claude/review/checklist.md`.

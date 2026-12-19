@@ -18,8 +18,9 @@ record or a contract and is removed from this list.
   and whether they are written by hand or generated from commit messages.
 - **Development-only checks.** The contract rules say a violated
   precondition throws in development. No module has needed a check that is
-  absent from production yet (the router's are all cheap and always on). How
-  "development" is detected and how such checks are removed from a
+  absent from production yet: the router's are cheap and stay in production
+  ([0015](./decisions/0015-cheap-precondition-checks-stay-in-production.md)).
+  How "development" is detected and how such checks are removed from a
   production build is undecided.
 - **Enforcing the layer rule.** How to fail the build when a layer imports
   outward — a lint rule, a dependency-graph check, or separate packages.

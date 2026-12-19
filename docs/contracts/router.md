@@ -1,6 +1,6 @@
 # Contract: Router
 
-Status: Accepted (2026-12-17)
+Status: Accepted (2026-12-19)
 
 ## Purpose
 
@@ -75,9 +75,10 @@ one. This lets the compiler check P8.
 - **P6.** A parameter name appears at most once in a pattern.
 - **P7.** No two patterns have the same shape.
 
-Unlike other preconditions, these are checked in production too: a bad route
-table must stop the application at start-up. A violation throws a
-`ContractError` naming the clause and the offending pattern.
+These are checked in production too, like P9 and P10
+([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)):
+a bad route table must stop the application at start-up. A violation throws
+a `ContractError` naming the clause and the offending pattern.
 
 ### Postconditions
 
@@ -94,11 +95,18 @@ table must stop the application at start-up. A violation throws a
 - **P10.** `pathname` contains neither `?` nor `#`. The caller passes
   `new URL(request.url).pathname`, not the whole URL.
 
-P9 and P10 are checked on every call, in production too, and a violation
-throws a `ContractError` naming the clause and the pathname. The checks cost
-almost nothing, and without them a bad pathname gives a wrong match instead
-of an error: `about` would match `/about`, and `/users/42?tab=1` would give
-`id` the value `42?tab=1`.
+P9 and P10 together say that `pathname` has the form the URL Standard gives
+`URL.pathname` for `http:` and `https:` URLs: it always starts with `/`, the
+query is in `URL.search` and the fragment in `URL.hash`. The router does not
+repair other strings. `about`, for example, is a relative reference whose
+meaning depends on a base URL, so treating it as `/about` would be a guess.
+
+P9 and P10 are checked on every call, in production too
+([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)),
+and a violation throws a `ContractError` naming the clause and the
+pathname. The checks cost almost nothing, and without them a bad pathname
+gives a wrong match instead of an error: `xabout` would match `/about`, and
+`/users/42?tab=1` would give `id` the value `42?tab=1`.
 
 ### Postconditions
 
