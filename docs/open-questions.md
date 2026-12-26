@@ -45,14 +45,16 @@ record or a contract and is removed from this list.
 - **Trailing-slash redirect.** `/about/` redirects to `/about`
   ([0010](./decisions/0010-one-url-per-page-no-trailing-slash.md)). Still to
   specify: the status code (308 keeps the method, 301 is the traditional
-  choice) and that the query string is kept.
+  choice), that the query string is kept, and that it never leaves the site
+  (T5 in the [threat model](./security.md)).
 - **Files to patterns.** The adapter that maps `pages/` to patterns, including
   `index` files.
 
 ## Hooks, sessions and authorisation
 
 - **Hook API.** How a function that runs before every matching request is
-  declared, and how it guards a URL prefix.
+  declared, and how it guards a URL prefix. Comparing the raw pathname is not
+  enough (T4 in the [threat model](./security.md)).
 - **Request context.** What it contains and how hooks add to it (for example
   the current user).
 - **Sessions.** Whether the framework ships a session helper or only the place
