@@ -11,8 +11,10 @@ documents, not the other way round.
 3. [Decisions](./decisions/) — one file per decision, numbered in the order
    they were made.
 4. [Contracts](./contracts/README.md) — one file per module.
-5. [Open questions](./open-questions.md) — what still needs a decision.
-6. [Handoff](./handoff.md) — where the work stands and what comes next.
+5. [Security](./security.md) — the threat model: what is defended, by whom,
+   and what is not a threat.
+6. [Open questions](./open-questions.md) — what still needs a decision.
+7. [Handoff](./handoff.md) — where the work stands and what comes next.
 
 ## How the documents relate
 
@@ -22,6 +24,7 @@ documents, not the other way round.
 | Decisions | Why did we choose this? | A new decision is made; old records are superseded, not edited |
 | Contracts | What does this module promise? | The module's behaviour changes |
 | Architecture | How do the modules fit together? | A module is added or a boundary moves |
+| Security | What do we defend against, and what not? | A module contract handles a threat, or a new threat is found |
 | Open questions | What is undecided? | A question is raised or resolved |
 
 ## Status values
