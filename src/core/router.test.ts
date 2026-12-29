@@ -342,6 +342,33 @@ describe('matchRoute', () => {
       expect(matchRoute(table, '/users/%E0%A4%A')).toBeNull()
     })
 
+    test.each([
+      ['a null character', '/users/a%00b'],
+      ['a line break', '/users/a%0D%0Ab'],
+      ['a tab', '/users/%09'],
+      ['U+001F, the last of the first range', '/users/%1F'],
+      ['U+007F, the first of the second range', '/users/%7F'],
+      ['U+0085, a line break outside ASCII', '/users/%C2%85'],
+      ['U+009F, the last of the second range', '/users/%C2%9F'],
+      ['a control character that is not encoded', '/users/a\nb'],
+      ['one in the last of several parameters', '/users/42/posts/%00'],
+    ])('Q11: %s gives null', (_name, pathname) => {
+      expect(matchRoute(table, pathname)).toBeNull()
+    })
+
+    test('Q11: a static segment does not match a control character either', () => {
+      expect(matchRoute(createRouteTable(['/a\nb']), '/a%0Ab')).toBeNull()
+    })
+
+    test.each([
+      ['/users/%20', ' '],
+      ['/users/~', '~'],
+      ['/users/%C2%A0', '\u00a0'],
+      ['/users/%2500', '%00'],
+    ])('Q11: %s has no control character, so it matches', (pathname, id) => {
+      expect(matchRoute(table, pathname)?.params).toEqual({ id })
+    })
+
     test.each(['/about/', '/users/42/'])(
       'Q10: %s ends with a slash, so the result is null',
       (pathname) => {

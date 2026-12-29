@@ -14,6 +14,8 @@ export interface Match {
 
 const IDENTIFIER = /^[\p{ID_Start}$_][\p{ID_Continue}$\u200c\u200d]*$/u
 
+const CONTROL_CHARACTER = /\p{Cc}/u
+
 /** The pieces between the slashes. `/` has none. */
 function segmentsOf(path: string): string[] {
   return path === '/' ? [] : path.slice(1).split('/')
@@ -158,6 +160,7 @@ export function matchRoute(table: RouteTable, pathname: string): Match | null {
 
   const decoded = decodeSegments(pathname)
   if (decoded === null) return null // Q9
+  if (decoded.some((s) => CONTROL_CHARACTER.test(s))) return null // Q11
 
   let best: Candidate | null = null
   for (const route of table.routes) {
