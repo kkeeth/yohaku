@@ -47,6 +47,9 @@ record or a contract and is removed from this list.
   specify: the status code (308 keeps the method, 301 is the traditional
   choice), that the query string is kept, and that it never leaves the site
   (T5 in the [threat model](./security.md)).
+- **Repeated slashes.** `/users//posts` matches no route. Decide whether
+  request handling answers 404 or redirects to `/users/posts`. T5 applies to
+  such a redirect too.
 - **Files to patterns.** The adapter that maps `pages/` to patterns, including
   `index` files.
 

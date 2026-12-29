@@ -1,6 +1,6 @@
 # Contract: Router
 
-Status: Accepted (2026-12-19)
+Status: Accepted (2026-12-30)
 
 ## Purpose
 
@@ -95,11 +95,8 @@ a `ContractError` naming the clause and the offending pattern.
 - **P10.** `pathname` contains neither `?` nor `#`. The caller passes
   `new URL(request.url).pathname`, not the whole URL.
 
-P9 and P10 together say that `pathname` has the form the URL Standard gives
-`URL.pathname` for `http:` and `https:` URLs: it always starts with `/`, the
-query is in `URL.search` and the fragment in `URL.hash`. The router does not
-repair other strings. `about`, for example, is a relative reference whose
-meaning depends on a base URL, so treating it as `/about` would be a guess.
+P9 and P10 together say that `pathname` has the form of `URL.pathname`. The
+router does not repair other strings: `about` is not read as `/about`.
 
 P9 and P10 are checked on every call, in production too
 ([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)),
@@ -126,7 +123,10 @@ segments ([0011](../decisions/0011-route-parameters-are-decoded.md)).
 - **Q5.** `result.params` has exactly the parameter names of
   `result.route.pattern` as its keys — no more, no fewer.
 - **Q6.** Each value in `result.params` is the decoded segment in the
-  position of that parameter.
+  position of that parameter. It is untrusted input
+  ([threat model](../security.md)): the router decodes it but does not
+  sanitise it, so it can be `<script>` or `../../etc/passwd`. Code that puts
+  it into HTML, a file path or a query must make it safe there.
 - **Q7.** Replacing each parameter segment of `result.route.pattern` with its
   value from `result.params` yields the decoded segments of `pathname`, in
   order.
