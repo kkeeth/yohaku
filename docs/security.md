@@ -79,7 +79,9 @@ Do not add code or raise a review finding for these.
 - **A visitor changing their own page** with developer tools. The server
   checks every request anyway.
 - **A type error an application could cause on purpose** by casting around
-  the types. P8 of the router is an example.
+  the types. The router does check its table at run time (P8), but to catch
+  mistakes, not attacks
+  ([0016](./decisions/0016-route-tables-are-checked-at-run-time.md)).
 
 ## Keeping it current
 

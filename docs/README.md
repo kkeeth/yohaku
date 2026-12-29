@@ -55,3 +55,4 @@ Decisions and contracts carry a status line.
 | [0013](./decisions/0013-ai-review-on-pull-requests.md) | AI review on pull requests | Proposed |
 | [0014](./decisions/0014-tooling-pnpm-vitest-typescript.md) | Tooling: pnpm, Vitest and TypeScript | Accepted |
 | [0015](./decisions/0015-cheap-precondition-checks-stay-in-production.md) | Cheap precondition checks may stay in production | Accepted |
+| [0016](./decisions/0016-route-tables-are-checked-at-run-time.md) | Route tables are checked at run time | Accepted |

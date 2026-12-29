@@ -3,7 +3,12 @@
 
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { ContractError } from './contract'
-import { createRouteTable, matchRoute, type Match } from './router'
+import {
+  createRouteTable,
+  matchRoute,
+  type Match,
+  type RouteTable,
+} from './router'
 
 const PATTERNS = [
   '/',
@@ -163,15 +168,34 @@ describe('createRouteTable', () => {
 
 describe('matchRoute', () => {
   describe('preconditions', () => {
-    // This test cannot fail under Vitest, which does not check types. The
-    // clause is checked by `pnpm typecheck`: if the brand were removed, the
-    // `@ts-expect-error` below would itself become an error.
-    test('P8: an object literal is not a RouteTable (checked by tsc)', () => {
-      const typeOnly = (): void => {
-        // @ts-expect-error P8: only createRouteTable can make a RouteTable.
-        matchRoute({ routes: [] }, '/')
-      }
-      expect(typeOnly).toBeTypeOf('function')
+    // `pnpm typecheck` checks the first half of this clause: if the compiler
+    // accepted the literal, `@ts-expect-error` would itself be an error.
+    test('P8: an object literal is rejected, by tsc and at run time', () => {
+      // @ts-expect-error P8: only createRouteTable can make a RouteTable.
+      expectContractError('P8', () => matchRoute({ routes: [] }, '/'))
+    })
+
+    test.each<[string, unknown]>([
+      ['an unchecked table', { routes: [{ pattern: 'about' }] }],
+      ['a spread copy', { ...table }],
+      ['a table read back from JSON', JSON.parse(JSON.stringify(table))],
+      ['an object with the same prototype', Object.create(Object.getPrototypeOf(table))],
+      ['null', null],
+      ['undefined', undefined],
+      ['a string', '/about'],
+    ])('P8: %s cast to RouteTable is rejected', (_name, value) => {
+      expectContractError('P8', () => matchRoute(value as RouteTable, '/about'))
+    })
+
+    test('P8: the constructor of a table cannot make an unchecked one', () => {
+      const Table = table.constructor as new (patterns: string[]) => RouteTable
+      expectContractError('P1', () => new Table(['about']))
+    })
+
+    test('P8: the error message says what was received', () => {
+      expect(() => matchRoute(null as unknown as RouteTable, '/')).toThrow(
+        'P8: table was not made by createRouteTable (received null)',
+      )
     })
 
     test('P9: a pathname that does not start with "/" is rejected', () => {
@@ -193,8 +217,11 @@ describe('matchRoute', () => {
     })
 
     // Same reasoning as the P1-P7 production test above.
-    test('P9, P10: violations are reported in production too', () => {
+    test('P8-P10: violations are reported in production too', () => {
       vi.stubEnv('NODE_ENV', 'production')
+      expectContractError('P8', () =>
+        matchRoute({ ...table } as unknown as RouteTable, '/about'),
+      )
       expectContractError('P9', () => matchRoute(table, 'about'))
       expectContractError('P10', () => matchRoute(table, '/about#team'))
     })
