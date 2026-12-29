@@ -60,7 +60,9 @@ valid table.
 `RouteTable` has a private field, which code outside the class cannot add. An
 object that `createRouteTable` did not make is therefore not a `RouteTable`,
 both for the compiler and at run time
-([0016](../decisions/0016-route-tables-are-checked-at-run-time.md)).
+([0016](../decisions/0016-route-tables-are-checked-at-run-time.md)). The
+constructor checks P1–P7 itself, so a table made through `table.constructor`
+has passed them too.
 
 ## `createRouteTable`
 

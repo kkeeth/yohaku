@@ -192,6 +192,16 @@ describe('matchRoute', () => {
       expectContractError('P1', () => new Table(['about']))
     })
 
+    test('P8: the patterns that were checked are the ones in the table', () => {
+      class Shifty extends Array<string> {
+        override *[Symbol.iterator](): ArrayIterator<string> {
+          yield '/checked'
+        }
+      }
+      const made = createRouteTable(Shifty.of('unchecked'))
+      expect(made.routes).toEqual([{ pattern: '/checked' }])
+    })
+
     test('P8: the error message says what was received', () => {
       expect(() => matchRoute(null as unknown as RouteTable, '/')).toThrow(
         'P8: table was not made by createRouteTable (received null)',

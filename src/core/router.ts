@@ -66,7 +66,9 @@ class RouteTable {
   readonly #checked = true
   readonly routes: readonly Route[]
 
-  constructor(patterns: readonly string[]) {
+  constructor(input: readonly string[]) {
+    // One snapshot, so that what is checked is what ends up in the table.
+    const patterns = [...input]
     const patternByShape = new Map<string, string>()
     for (const pattern of patterns) {
       const shape = validate(pattern)

@@ -1,6 +1,6 @@
 # 0016. Route tables are checked at run time
 
-Status: Accepted (2026-12-30)
+Status: Proposed (2026-12-30)
 
 ## Context
 
@@ -31,8 +31,9 @@ result without an error, which is what
   that has not passed P1–P7, not even through `table.constructor`.
 - Only the type is exported. `createRouteTable` stays the one public way to
   make a table.
-- TypeScript compares classes with private fields by name, so the class
-  replaces the brand: passing an object literal is still a compile error.
+- For TypeScript, a class with a private field matches only objects that come
+  from the same class declaration, so the class replaces the brand: passing
+  an object literal is still a compile error.
 
 ## Consequences
 
