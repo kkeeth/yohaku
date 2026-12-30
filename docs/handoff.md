@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-19
+Last updated: 2026-12-30
 
 A note for whoever continues the work, human or assistant. It records where
 things stand and what comes next. Update it at the end of a working session;
@@ -10,22 +10,21 @@ delete what is no longer true.
 
 | Module | Contract | Tests | Code |
 |---|---|---|---|
-| Router | Accepted | 72, all passing | `src/core/router.ts` |
+| Router | Accepted | 81, all passing | `src/core/router.ts` |
 | Request handling | not started | — | — |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
 
-- Decisions 0001–0015 are recorded in [`decisions/`](./decisions/).
+- Decisions 0001–0016 are recorded in [`decisions/`](./decisions/).
 - Every pull request against `main` gets an AI review
   ([0013](./decisions/0013-ai-review-on-pull-requests.md)). Its checklist is
   `.claude/review/checklist.md`.
 - Tooling is pnpm, Vitest on Node, and TypeScript
   ([0014](./decisions/0014-tooling-pnpm-vitest-typescript.md)). Run
   `pnpm install`, then `pnpm test` and `pnpm typecheck`.
-- The router tests, tooling and implementation were proposed in pull
-  request #5. If it is not merged yet, the work is on the branch
-  `claude/laughing-cannon-msm0y6`.
+- The router tests, tooling and implementation were merged in pull
+  request #5.
 
 ## Next step: the request-handling contract
 

@@ -3,16 +3,8 @@
 
 import { ContractError } from './contract'
 
-declare const routeTableBrand: unique symbol
-
 export interface Route {
   readonly pattern: string
-}
-
-/** Made only by `createRouteTable`; the brand lets the compiler check P8. */
-export interface RouteTable {
-  readonly routes: readonly Route[]
-  readonly [routeTableBrand]: true
 }
 
 export interface Match {
@@ -64,22 +56,47 @@ function validate(pattern: string): string {
   return '/' + segments.map((s) => (isParameter(s) ? '[]' : s)).join('/')
 }
 
-export function createRouteTable(patterns: readonly string[]): RouteTable {
-  const patternByShape = new Map<string, string>()
-  for (const pattern of patterns) {
-    const shape = validate(pattern)
-    const other = patternByShape.get(shape)
-    if (other !== undefined) {
-      throw new ContractError(
-        'P7',
-        `pattern "${pattern}" has the same shape as "${other}"`,
-      )
+/**
+ * Made only by `createRouteTable`. The private field cannot be added from
+ * outside, so it tells a genuine table from any other object (P8). The
+ * validation is in the constructor because `table.constructor` is reachable:
+ * no instance exists that has not passed P1–P7. See decision 0016.
+ */
+class RouteTable {
+  readonly #checked = true
+  readonly routes: readonly Route[]
+
+  constructor(input: readonly string[]) {
+    // One snapshot, so that what is checked is what ends up in the table.
+    const patterns = [...input]
+    const patternByShape = new Map<string, string>()
+    for (const pattern of patterns) {
+      const shape = validate(pattern)
+      const other = patternByShape.get(shape)
+      if (other !== undefined) {
+        throw new ContractError(
+          'P7',
+          `pattern "${pattern}" has the same shape as "${other}"`,
+        )
+      }
+      patternByShape.set(shape, pattern)
     }
-    patternByShape.set(shape, pattern)
+
+    this.routes = Object.freeze(
+      patterns.map((pattern) => Object.freeze({ pattern })),
+    )
+    Object.freeze(this)
   }
 
-  const routes = patterns.map((pattern) => Object.freeze({ pattern }))
-  return Object.freeze({ routes: Object.freeze(routes) }) as RouteTable
+  static isGenuine(value: unknown): boolean {
+    return typeof value === 'object' && value !== null && #checked in value
+  }
+}
+
+export type { RouteTable }
+
+export function createRouteTable(patterns: readonly string[]): RouteTable {
+  return new RouteTable(patterns)
 }
 
 function decodeSegments(pathname: string): string[] | null {
@@ -121,7 +138,14 @@ function tryRoute(route: Route, decoded: readonly string[]): Candidate | null {
 }
 
 export function matchRoute(table: RouteTable, pathname: string): Match | null {
-  // P9 and P10 are checked in production too; see the contract for why.
+  // P8, P9 and P10 are checked in production too; see the contract for why.
+  if (!RouteTable.isGenuine(table)) {
+    const received = table === null ? 'null' : typeof table
+    throw new ContractError(
+      'P8',
+      `table was not made by createRouteTable (received ${received})`,
+    )
+  }
   if (!pathname.startsWith('/')) {
     throw new ContractError('P9', `pathname "${pathname}" must start with "/"`)
   }

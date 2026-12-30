@@ -1,6 +1,6 @@
 # Contract: Router
 
-Status: Accepted (2026-12-19)
+Status: Accepted (2026-12-30)
 
 ## Purpose
 
@@ -38,11 +38,10 @@ interface Route {
   readonly pattern: string
 }
 
-declare const routeTableBrand: unique symbol
-
-interface RouteTable {
+// Exported as a type only.
+declare class RouteTable {
+  readonly #checked
   readonly routes: readonly Route[]
-  readonly [routeTableBrand]: true
 }
 
 interface Match {
@@ -58,9 +57,10 @@ function matchRoute(table: RouteTable, pathname: string): Match | null
 Validation happens once, in `createRouteTable`. `matchRoute` can then assume a
 valid table.
 
-`RouteTable` is a branded type. The brand exists only in the type system, so
-an object literal is not a `RouteTable` and only `createRouteTable` can make
-one. This lets the compiler check P8.
+`RouteTable` has a private field, which code outside the class cannot add. An
+object that `createRouteTable` did not make is therefore not a `RouteTable`,
+both for the compiler and at run time
+([0016](../decisions/0016-route-tables-are-checked-at-run-time.md)).
 
 ## `createRouteTable`
 
@@ -75,7 +75,7 @@ one. This lets the compiler check P8.
 - **P6.** A parameter name appears at most once in a pattern.
 - **P7.** No two patterns have the same shape.
 
-These are checked in production too, like P9 and P10
+These are checked in production too, like P8–P10
 ([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)):
 a bad route table must stop the application at start-up. A violation throws
 a `ContractError` naming the clause and the offending pattern.
@@ -89,24 +89,22 @@ a `ContractError` naming the clause and the offending pattern.
 
 ### Preconditions
 
-- **P8.** `table` was returned by `createRouteTable`. The branded type
-  enforces this at compile time; there is no run-time check.
+- **P8.** `table` was returned by `createRouteTable`. A copy of a table does
+  not count.
 - **P9.** `pathname` starts with `/`.
 - **P10.** `pathname` contains neither `?` nor `#`. The caller passes
   `new URL(request.url).pathname`, not the whole URL.
 
-P9 and P10 together say that `pathname` has the form the URL Standard gives
-`URL.pathname` for `http:` and `https:` URLs: it always starts with `/`, the
-query is in `URL.search` and the fragment in `URL.hash`. The router does not
-repair other strings. `about`, for example, is a relative reference whose
-meaning depends on a base URL, so treating it as `/about` would be a guess.
+P9 and P10 together say that `pathname` has the form of `URL.pathname`. The
+router does not repair other strings: `about` is not read as `/about`.
 
-P9 and P10 are checked on every call, in production too
-([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)),
-and a violation throws a `ContractError` naming the clause and the
-pathname. The checks cost almost nothing, and without them a bad pathname
-gives a wrong match instead of an error: `xabout` would match `/about`, and
-`/users/42?tab=1` would give `id` the value `42?tab=1`.
+P8, P9 and P10 are checked on every call, in production too
+([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)).
+A violation throws a `ContractError` naming the clause and, for P9 and P10,
+the pathname; for P8, the kind of value received. The checks cost almost
+nothing, and without them a bad argument gives a wrong match instead of an
+error: `xabout` would match `/about`, and `/users/42?tab=1` would give `id`
+the value `42?tab=1`.
 
 ### Postconditions
 
@@ -126,7 +124,10 @@ segments ([0011](../decisions/0011-route-parameters-are-decoded.md)).
 - **Q5.** `result.params` has exactly the parameter names of
   `result.route.pattern` as its keys — no more, no fewer.
 - **Q6.** Each value in `result.params` is the decoded segment in the
-  position of that parameter.
+  position of that parameter. It is untrusted input
+  ([threat model](../security.md)): the router decodes it but does not
+  sanitise it, so it can be `<script>` or `../../etc/passwd`. Code that puts
+  it into HTML, a file path or a query must make it safe there.
 - **Q7.** Replacing each parameter segment of `result.route.pattern` with its
   value from `result.params` yields the decoded segments of `pathname`, in
   order.
@@ -136,7 +137,8 @@ segments ([0011](../decisions/0011-route-parameters-are-decoded.md)).
   with the static segment is more specific.
 
 - **Q9.** If `pathname` is not decodable, the result is `null`.
-- **Q10.** If `pathname` is not `/` and ends with `/`, the result is `null`.
+- **Q10.** If `pathname` ends with `/`, the result is `null`. The root, `/`,
+  is the only exception.
 
 Q8 always picks exactly one route. Two different routes that match the same
 pathname have the same length and, because of P7, different shapes, so there
@@ -185,6 +187,9 @@ Table for these cases, unless stated: `/`, `/about`, `/users/new`,
 
 | Clause | Pathname | Expected |
 |---|---|---|
+| P8 | any, with the table `{ routes: [] }` cast to `RouteTable` | throws |
+| P8 | any, with a copy of a genuine table | throws |
+| P8 | any, with `null` as the table | throws |
 | P9 | `about` | throws |
 | P10 | `/users/42?tab=1` | throws |
 | P10 | `/about#team` | throws |
@@ -236,4 +241,4 @@ The questions of the draft were settled as follows.
 | Percent-encoding | Parameters are decoded ([0011](../decisions/0011-route-parameters-are-decoded.md)) |
 | Case sensitivity | Case-sensitive |
 | Catch-all, optional segments | Not in this version |
-| P8 enforcement | Branded `RouteTable` type |
+| P8 enforcement | A private field, checked by the compiler and at run time ([0016](../decisions/0016-route-tables-are-checked-at-run-time.md)) |
