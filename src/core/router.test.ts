@@ -29,6 +29,7 @@ const MATCHING_PATHNAMES = [
   '/users/42/posts/7',
   '/users/a%20b',
   '/users/a%2Fb',
+  '/users/%2500',
 ] as const
 
 const NON_MATCHING_PATHNAMES = [
@@ -39,6 +40,7 @@ const NON_MATCHING_PATHNAMES = [
   '/users/%E0%A4%A',
   '/about/',
   '/users/42/',
+  '/users/a%00b',
 ] as const
 
 const ALL_PATHNAMES = [...MATCHING_PATHNAMES, ...NON_MATCHING_PATHNAMES]
@@ -131,7 +133,25 @@ describe('createRouteTable', () => {
       expectViolation('P7', ['/about', '/about'])
     })
 
-    test('P1-P7: the error message names the offending pattern', () => {
+    test.each([
+      ['a null character', '/a\u0000b'],
+      ['a line break', '/a\nb'],
+      ['U+009F', '/a\u009fb'],
+      ['one at the end', '/a\n'],
+      ['one in a parameter name', '/[a\tb]'],
+    ])('P11: a pattern with %s is rejected', (_name, pattern) => {
+      expectViolation('P11', [pattern])
+    })
+
+    test('P11: a pattern with a space or a non-ASCII letter is accepted', () => {
+      expect(() => createRouteTable(['/a b', '/café'])).not.toThrow()
+    })
+
+    test('P11: the error message names the character, which is invisible', () => {
+      expect(() => createRouteTable(['/a\u0000b'])).toThrow('U+0000')
+    })
+
+    test('P1-P7, P11: the error message names the offending pattern', () => {
       expect(() => createRouteTable(['/', '/users/[1d]'])).toThrow(
         '/users/[1d]',
       )
@@ -140,7 +160,7 @@ describe('createRouteTable', () => {
     // The contract says these checks also run in production. The code has
     // no development-only guard at all; the stub is here so that this test
     // fails if someone wraps the checks in one keyed on NODE_ENV.
-    test('P1-P7: violations are reported in production too', () => {
+    test('P1-P7, P11: violations are reported in production too', () => {
       vi.stubEnv('NODE_ENV', 'production')
       expectViolation('P1', ['about'])
     })
@@ -197,6 +217,13 @@ describe('matchRoute', () => {
       expect(made.routes).toEqual([{ pattern: '/checked' }])
     })
 
+    // Not something to use: this keeps the validation in the constructor
+    // (decision 0016). In createRouteTable alone, this would get past it.
+    test('P8: the constructor of a table cannot make an unchecked one', () => {
+      const Table = table.constructor as new (patterns: string[]) => RouteTable
+      expectContractError('P1', () => new Table(['about']))
+    })
+
     test('P8: the error message says what was received', () => {
       expect(() => matchRoute(null as unknown as RouteTable, '/')).toThrow(
         'P8: table was not made by createRouteTable (received null)',
@@ -221,7 +248,7 @@ describe('matchRoute', () => {
       )
     })
 
-    // Same reasoning as the P1-P7 production test above.
+    // Same reasoning as the production test above.
     test('P8-P10: violations are reported in production too', () => {
       vi.stubEnv('NODE_ENV', 'production')
       expectContractError('P8', () =>
@@ -349,10 +376,6 @@ describe('matchRoute', () => {
       ['one in the last of several parameters', '/users/42/posts/%00'],
     ])('Q11: %s gives null', (_name, pathname) => {
       expect(matchRoute(table, pathname)).toBeNull()
-    })
-
-    test('Q11: a static segment does not match a control character either', () => {
-      expect(matchRoute(createRouteTable(['/a\nb']), '/a%0Ab')).toBeNull()
     })
 
     test.each([

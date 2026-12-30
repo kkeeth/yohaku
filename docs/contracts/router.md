@@ -21,6 +21,9 @@ of this contract.
 - The **segments of a pathname** are the pieces between its `/` characters.
   `/` has none. `/about/` has two: `about` and an empty one.
 - A **decoded segment** is a pathname segment after `decodeURIComponent`.
+- A **control character** is a character of the Unicode category `Cc`: U+0000
+  to U+001F and U+007F to U+009F. It includes the null character, tab and the
+  line breaks.
 
 ```
 /users/[id]/posts        pattern
@@ -74,6 +77,8 @@ both for the compiler and at run time
 - **P5.** A parameter name is a valid JavaScript identifier.
 - **P6.** A parameter name appears at most once in a pattern.
 - **P7.** No two patterns have the same shape.
+- **P11.** No pattern contains a control character. Such a route could never
+  match (Q11).
 
 These are checked in production too, like P8–P10
 ([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)):
@@ -109,10 +114,6 @@ the value `42?tab=1`.
 ### Postconditions
 
 A pathname is **decodable** when every one of its segments can be decoded.
-
-A **control character** is a character of the Unicode category `Cc`: U+0000 to
-U+001F and U+007F to U+009F. It includes the null character, tab and the line
-breaks.
 
 A route **matches** a pathname when the pathname is decodable, no decoded
 segment contains a control character, both have the same number of segments,
@@ -192,6 +193,7 @@ Each row becomes a test named after its clause.
 | P6 | `/[id]/posts/[id]` | throws |
 | P7 | `/users/[id]`, `/users/[name]` | throws |
 | P7 | `/about`, `/about` | throws |
+| P11 | `/a`, a line break and `b` | throws |
 | Q1, Q2 | `/`, `/about`, `/users/[id]` | table with those three patterns |
 
 ### `matchRoute`

@@ -29,10 +29,17 @@ function parameterName(segment: string): string {
   return segment.slice(1, -1)
 }
 
-/** Checks P1–P6 for one pattern and returns its shape. */
+/** Checks P1–P6 and P11 for one pattern and returns its shape. */
 function validate(pattern: string): string {
   const fail = (clause: string, reason: string): never => {
     throw new ContractError(clause, `pattern "${pattern}" ${reason}`)
+  }
+
+  // First, so that a line break in a parameter name is not reported as P5.
+  const control = CONTROL_CHARACTER.exec(pattern)
+  if (control !== null) {
+    const code = control[0].charCodeAt(0).toString(16).toUpperCase()
+    fail('P11', `contains the control character U+${code.padStart(4, '0')}`)
   }
 
   if (!pattern.startsWith('/')) fail('P1', 'must start with "/"')
@@ -62,7 +69,7 @@ function validate(pattern: string): string {
  * Made only by `createRouteTable`. The private field cannot be added from
  * outside, so it tells a genuine table from any other object (P8). The
  * validation is in the constructor because `table.constructor` is reachable:
- * no instance exists that has not passed P1–P7. See decision 0016.
+ * no instance exists that has not passed P1–P7 and P11. See decision 0016.
  */
 class RouteTable {
   readonly #checked = true
