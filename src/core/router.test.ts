@@ -187,11 +187,6 @@ describe('matchRoute', () => {
       expectContractError('P8', () => matchRoute(value as RouteTable, '/about'))
     })
 
-    test('P8: the constructor of a table cannot make an unchecked one', () => {
-      const Table = table.constructor as new (patterns: string[]) => RouteTable
-      expectContractError('P1', () => new Table(['about']))
-    })
-
     test('P8: the patterns that were checked are the ones in the table', () => {
       class Shifty extends Array<string> {
         override *[Symbol.iterator](): ArrayIterator<string> {

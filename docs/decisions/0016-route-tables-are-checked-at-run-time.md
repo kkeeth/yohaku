@@ -1,6 +1,6 @@
 # 0016. Route tables are checked at run time
 
-Status: Proposed (2026-12-30)
+Status: Accepted (2026-12-30)
 
 ## Context
 

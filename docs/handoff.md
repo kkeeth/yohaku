@@ -10,7 +10,7 @@ delete what is no longer true.
 
 | Module | Contract | Tests | Code |
 |---|---|---|---|
-| Router | Accepted | 82, all passing | `src/core/router.ts` |
+| Router | Accepted | 81, all passing | `src/core/router.ts` |
 | Request handling | not started | — | — |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
