@@ -21,6 +21,9 @@ of this contract.
 - The **segments of a pathname** are the pieces between its `/` characters.
   `/` has none. `/about/` has two: `about` and an empty one.
 - A **decoded segment** is a pathname segment after `decodeURIComponent`.
+- A **control character** is a character of the Unicode category `Cc`: U+0000
+  to U+001F and U+007F to U+009F. It includes the null character, tab and the
+  line breaks.
 
 ```
 /users/[id]/posts        pattern
@@ -74,6 +77,8 @@ both for the compiler and at run time
 - **P5.** A parameter name is a valid JavaScript identifier.
 - **P6.** A parameter name appears at most once in a pattern.
 - **P7.** No two patterns have the same shape.
+- **P11.** No pattern contains a control character. Such a route could never
+  match (Q11).
 
 These are checked in production too, like P8–P10
 ([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)):
@@ -110,10 +115,11 @@ the value `42?tab=1`.
 
 A pathname is **decodable** when every one of its segments can be decoded.
 
-A route **matches** a pathname when the pathname is decodable, both have the
-same number of segments, every static segment equals the decoded segment in
-the same position, and every parameter segment faces a non-empty decoded
-segment. Comparison is exact and case-sensitive.
+A route **matches** a pathname when the pathname is decodable, no decoded
+segment contains a control character, both have the same number of segments,
+every static segment equals the decoded segment in the same position, and
+every parameter segment faces a non-empty decoded segment. Comparison is exact
+and case-sensitive.
 
 Decoding happens after splitting, so an encoded slash (`%2F`) never separates
 segments ([0011](../decisions/0011-route-parameters-are-decoded.md)).
@@ -139,16 +145,25 @@ segments ([0011](../decisions/0011-route-parameters-are-decoded.md)).
 - **Q9.** If `pathname` is not decodable, the result is `null`.
 - **Q10.** If `pathname` ends with `/`, the result is `null`. The root, `/`,
   is the only exception.
+- **Q11.** If a decoded segment of `pathname` contains a control character,
+  the result is `null`.
 
 Q8 always picks exactly one route. Two different routes that match the same
 pathname have the same length and, because of P7, different shapes, so there
 is a first position where one is static and the other is a parameter.
 
-Q9 and Q10 follow from the definition of "matches" and from Q3. They are
+Q9, Q10 and Q11 follow from the definition of "matches" and from Q3. They are
 stated separately because other modules rely on them: request handling
 redirects a trailing slash
-([0010](../decisions/0010-one-url-per-page-no-trailing-slash.md)), and a
-malformed path must end as a 404, not as an exception.
+([0010](../decisions/0010-one-url-per-page-no-trailing-slash.md)), a malformed
+path must end as a 404, not as an exception, and a loader never receives a
+control character in a parameter.
+
+Q11 rejects control characters because a page address has no use for them,
+while a null character or a line break can do harm in a file path, a header or
+a log. `<script>` and `../` are not rejected: they can be part of a search
+term or a file name, and only the code that uses the value knows how to make
+it safe (Q6).
 
 ### Invariants
 
@@ -178,6 +193,7 @@ Each row becomes a test named after its clause.
 | P6 | `/[id]/posts/[id]` | throws |
 | P7 | `/users/[id]`, `/users/[name]` | throws |
 | P7 | `/about`, `/about` | throws |
+| P11 | `/a`, a line break and `b` | throws |
 | Q1, Q2 | `/`, `/about`, `/users/[id]` | table with those three patterns |
 
 ### `matchRoute`
@@ -210,6 +226,11 @@ Table for these cases, unless stated: `/`, `/about`, `/users/new`,
 | Q9 | `/users/%E0%A4%A` | `null` |
 | Q10 | `/about/` | `null` |
 | Q10 | `/users/42/` | `null` |
+| Q11 | `/users/a%00b` | `null` |
+| Q11 | `/users/a%0D%0Ab` | `null` |
+| Q11 | `/users/%7F` | `null` |
+| Q11 | `/users/%C2%85` | `null` (U+0085) |
+| Q11 | `/users/%2500` | params `{ id: '%00' }` (decoded once, so it is plain text) |
 | I1 | any | two calls give equal results |
 | I2 | any, with the patterns shuffled | same result as unshuffled |
 | I3 | any | table is deeply equal before and after |

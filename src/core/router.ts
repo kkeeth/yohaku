@@ -14,6 +14,8 @@ export interface Match {
 
 const IDENTIFIER = /^[\p{ID_Start}$_][\p{ID_Continue}$\u200c\u200d]*$/u
 
+const CONTROL_CHARACTER = /\p{Cc}/u
+
 /** The pieces between the slashes. `/` has none. */
 function segmentsOf(path: string): string[] {
   return path === '/' ? [] : path.slice(1).split('/')
@@ -27,10 +29,17 @@ function parameterName(segment: string): string {
   return segment.slice(1, -1)
 }
 
-/** Checks P1–P6 for one pattern and returns its shape. */
+/** Checks P1–P6 and P11 for one pattern and returns its shape. */
 function validate(pattern: string): string {
   const fail = (clause: string, reason: string): never => {
     throw new ContractError(clause, `pattern "${pattern}" ${reason}`)
+  }
+
+  // First, so that a line break in a parameter name is not reported as P5.
+  const control = CONTROL_CHARACTER.exec(pattern)
+  if (control !== null) {
+    const code = control[0].charCodeAt(0).toString(16).toUpperCase()
+    fail('P11', `contains the control character U+${code.padStart(4, '0')}`)
   }
 
   if (!pattern.startsWith('/')) fail('P1', 'must start with "/"')
@@ -60,7 +69,7 @@ function validate(pattern: string): string {
  * Made only by `createRouteTable`. The private field cannot be added from
  * outside, so it tells a genuine table from any other object (P8). The
  * validation is in the constructor because `table.constructor` is reachable:
- * no instance exists that has not passed P1–P7. See decision 0016.
+ * no instance exists that has not passed P1–P7 and P11. See decision 0016.
  */
 class RouteTable {
   readonly #checked = true
@@ -158,6 +167,7 @@ export function matchRoute(table: RouteTable, pathname: string): Match | null {
 
   const decoded = decodeSegments(pathname)
   if (decoded === null) return null // Q9
+  if (decoded.some((s) => CONTROL_CHARACTER.test(s))) return null // Q11
 
   let best: Candidate | null = null
   for (const route of table.routes) {

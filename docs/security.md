@@ -39,6 +39,7 @@ binding only through a contract or a decision record.
 | T7 | User text runs as script in the page (XSS) | Server-rendering contract | **Open**: confirm what `@riotjs/ssr` escapes, in text and in attributes |
 | T8 | Island props break out of the `<script>` that carries them | Hydration contract | **Open**: `</script>` inside a string must stay data |
 | T9 | An error page shows a stack trace or a secret | Request-handling contract | **Open** |
+| T10 | A null character or a line break in a path reaches a file path, a header or a log | [Router contract](./contracts/router.md), Q11 | Decided |
 
 ### T4. A guard is bypassed with another spelling of the URL
 
