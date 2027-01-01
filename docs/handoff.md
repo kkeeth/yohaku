@@ -11,7 +11,7 @@ delete what is no longer true.
 | Module | Contract | Tests | Code |
 |---|---|---|---|
 | Router | Accepted | 106, all passing | `src/core/router.ts` |
-| Request handling | Draft | — | — |
+| Request handling | Accepted | — | — |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
@@ -26,18 +26,16 @@ delete what is no longer true.
 - The router tests, tooling and implementation were merged in pull
   request #5.
 
-## Next step: accept the request-handling contract
+## Next step: tests for request handling
 
-The points to decide were discussed with the maintainer on 2027-01-01. The
-results are decisions 0017 to 0022 and the draft in
-[`contracts/request-handling.md`](./contracts/request-handling.md).
+The [contract](./contracts/request-handling.md) and decisions 0017 to 0022
+were accepted on 2027-01-01.
 
-1. Get the maintainer's answer on the three guards against silent mistakes
-   (P3, P5 and P6 of the draft). The other points are answered.
-2. Set the decisions and the contract to Accepted when the maintainer agrees,
-   and remove the answered entries from the
-   [open questions](./open-questions.md).
-3. Write the tests, then the implementation, each in its own pull request.
+1. Write the tests from the contract's table, in their own pull request.
+2. Write the implementation, in another one.
+
+The contract has three open questions. Only the first matters for the tests:
+how a `ContractError` names the module, now that two contracts have a P1.
 
 Still to decide later:
 

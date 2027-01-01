@@ -1,6 +1,6 @@
 # 0018. Loaders and actions return data or a Response
 
-Status: Proposed (2027-01-01)
+Status: Accepted (2027-01-01)
 
 ## Context
 

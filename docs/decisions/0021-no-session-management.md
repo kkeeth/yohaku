@@ -1,6 +1,6 @@
 # 0021. The framework does not manage sessions
 
-Status: Proposed (2027-01-01)
+Status: Accepted (2027-01-01)
 
 ## Context
 

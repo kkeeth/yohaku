@@ -33,14 +33,14 @@ binding only through a contract or a decision record.
 | T1 | Server code or secrets reach the client bundle | Constitution 1 | Decided; test comes with the Vite plugin |
 | T2 | One request sees another request's data | Constitution 4 | Decided; test comes with request handling |
 | T3 | A public entry point nobody noticed | [0002](./decisions/0002-no-implicit-rpc.md) | Decided |
-| T4 | A guard is bypassed with another spelling of the URL | Request-handling contract | **Open**, see below; [draft](./contracts/request-handling.md) |
-| T5 | The trailing-slash redirect sends visitors to another site | Request-handling contract | **Open**, see below; [draft](./contracts/request-handling.md) |
-| T6 | Another site submits a form as the visitor (CSRF) | Request-handling contract | **Open**; [draft](./contracts/request-handling.md) |
+| T4 | A guard is bypassed with another spelling of the URL | [Request-handling contract](./contracts/request-handling.md), Q12 and Q14 | Decided; test comes with request handling |
+| T5 | The trailing-slash redirect sends visitors to another site | [Request-handling contract](./contracts/request-handling.md), Q4 | Decided; test comes with request handling |
+| T6 | Another site submits a form as the visitor (CSRF) | [Request-handling contract](./contracts/request-handling.md), Q11 | Decided; test comes with request handling |
 | T7 | User text runs as script in the page (XSS) | Server-rendering contract | **Open**: confirm what `@riotjs/ssr` escapes, in text and in attributes |
 | T8 | Island props break out of the `<script>` that carries them | Hydration contract | **Open**: `</script>` inside a string must stay data |
-| T9 | An error page shows a stack trace or a secret | Request-handling contract | **Open**; [draft](./contracts/request-handling.md) |
+| T9 | An error page shows a stack trace or a secret | [Request-handling contract](./contracts/request-handling.md), Q36 | Decided; test comes with request handling |
 | T10 | A null character or a line break in a path reaches a file path, a header or a log | [Router contract](./contracts/router.md), Q11 | Decided |
-| T11 | A link decides where a redirect goes, for example `/login?next=https://evil.com` | Request-handling contract | **Open**; [draft](./contracts/request-handling.md) |
+| T11 | A link decides where a redirect goes, for example `/login?next=https://evil.com` | [Request-handling contract](./contracts/request-handling.md), P7 | Decided; test comes with request handling |
 
 ### T4. A guard is bypassed with another spelling of the URL
 
@@ -50,8 +50,8 @@ The router compares segments after decoding
 start with `/admin`. A hook that compares the raw pathname with a prefix lets
 the request through, and the page still renders.
 
-Suggested rule: a guard is decided on the matched route's pattern, never on
-the raw pathname.
+So a guard is decided on the matched route's pattern, never on the raw
+pathname ([0019](./decisions/0019-hooks-guard-route-patterns.md)).
 
 ### T5. The trailing-slash redirect sends visitors to another site
 
@@ -59,7 +59,7 @@ For `http://host//evil.com/` the pathname is `//evil.com/`. Without its
 trailing slash it is `//evil.com`, and as a `Location` header a browser reads
 that as another host. `http://host/\evil.com/` gives the same pathname.
 
-Suggested rule: redirect only when the path without the slash matches a
+So the handler redirects only when the path without the slash matches a
 route. `matchRoute` returns `null` for `//evil.com`, because no pattern has
 an empty segment (P3) and a parameter does not match one, so the answer is
 404.

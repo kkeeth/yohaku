@@ -1,6 +1,6 @@
 # Contract: Request handling
 
-Status: Draft (2027-01-01)
+Status: Accepted (2027-01-01)
 
 ## Purpose
 
@@ -11,8 +11,7 @@ layer ([0004](../decisions/0004-core-is-request-to-response.md),
 of its own.
 
 It relies on decisions [0017](../decisions/0017-what-the-framework-owns.md) to
-[0022](../decisions/0022-redirects-stay-on-the-site.md), which are still
-proposed.
+[0022](../decisions/0022-redirects-stay-on-the-site.md).
 
 ## Terms
 
@@ -29,6 +28,9 @@ proposed.
   - its `Origin` header is the origin of `request.url` or one of
     `trustedOrigins`.
 - The **page functions** are the hooks, the action and the loader.
+- A **path on this site** is a string that starts with `/`, that `URL`
+  resolves to the origin it is resolved against, and whose resulting pathname
+  does not start with `//`.
 
 | `under` | Covers | Does not cover |
 |---|---|---|
@@ -183,7 +185,10 @@ These are about the application's functions.
   `return` in front of `redirect()` looks like.
 
 They are checked on every call, in production too. A violation is handled like
-a thrown error, with a `ContractError` as the error.
+a thrown error, with a `ContractError` as the error: the visitor gets a plain
+500 and `reportError` gets the cause. It is a 500 because the request was
+fine and the application's code is not. A 403 for `false` would hide the
+mistake; a hook that means 403 returns a `Response` with that status.
 
 ### Postconditions: which page
 
@@ -301,13 +306,13 @@ every hook being written correctly.
 ### Preconditions
 
 - **P7.** Without `external: true`, the `location` of `redirect()` is a path
-  on this site: it starts with `/`, `URL` resolves it to the origin it is
-  resolved against, and the resulting pathname does not start with `//`.
+  on this site.
 - **P8.** With `external: true`, the `location` is an absolute `http:` or
   `https:` URL.
 
-They are checked on every call, in production too, because the value may come
-from the request. A violation throws a `ContractError`, which inside a page
+They are checked on every call, in production too
+([0015](../decisions/0015-cheap-precondition-checks-stay-in-production.md)),
+because the value may come from the request. A violation throws a `ContractError`, which inside a page
 function leads to a 500 (Q34). Comparing only the first characters is not
 enough for P7: browsers read `/\evil.com` as another site, and
 `/.//evil.com` becomes `//evil.com` once it is normalised.
@@ -354,6 +359,7 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 | P7 | `redirect('about')`, `redirect('')` | throws |
 | P7 | the action returns `redirect(next)`, `next` is `https://evil.com` | 500, no `Location` |
 | P8 | `redirect('javascript:alert(1)', { external: true })`, `'/a'` | throws |
+| P1–P8 | one violation of each with `NODE_ENV=production` | fails as without it |
 | Q1 | `GET /missing`, `POST /missing` | 404 |
 | Q1 | `GET /users//posts` | 404 |
 | Q2, Q3 | `GET /about/?a=1` | 308 to `/about?a=1` |

@@ -1,6 +1,6 @@
 # 0017. What the framework owns and what the application owns
 
-Status: Proposed (2027-01-01)
+Status: Accepted (2027-01-01)
 
 ## Context
 

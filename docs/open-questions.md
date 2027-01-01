@@ -32,9 +32,6 @@ record or a contract and is removed from this list.
   A companion file makes constitutional invariant 1 simple to enforce — the
   client build never imports `*.server.*`. Functions inside the `.riot` file
   need the compiler to strip them reliably.
-- **Signatures.** Answered by
-  [0018](./decisions/0018-loaders-and-actions-return.md) and the
-  [draft contract](./contracts/request-handling.md), once accepted.
 - **Serialisable results.** How "a loader returns a serialisable value"
   ([0006](./decisions/0006-mpa-first.md)) is defined and checked.
 - **Layouts.** How a shared shell around several pages is expressed, and
@@ -43,23 +40,8 @@ record or a contract and is removed from this list.
 
 ## Request handling
 
-- **Trailing-slash redirect.** `/about/` redirects to `/about`
-  ([0010](./decisions/0010-one-url-per-page-no-trailing-slash.md)). The
-  [draft contract](./contracts/request-handling.md) says how, once accepted.
-- **Repeated slashes.** The draft contract answers `/users//posts` with 404,
-  once accepted.
 - **Files to patterns.** The adapter that maps `pages/` to patterns, including
   `index` files.
-
-## Hooks, sessions and authorisation
-
-- **Hook API.** Answered by
-  [0019](./decisions/0019-hooks-guard-route-patterns.md), once accepted.
-- **Request context.** In the draft contract, once accepted.
-- **Sessions.** Left to libraries by
-  [0021](./decisions/0021-no-session-management.md), once accepted.
-- **CSRF.** Built in and on by default:
-  [0020](./decisions/0020-csrf-protection-is-on-by-default.md), once accepted.
 
 ## Hydration
 

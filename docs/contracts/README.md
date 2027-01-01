@@ -38,4 +38,4 @@ Every contract has these sections.
 | Module | Layer | Status | Code |
 |---|---|---|---|
 | [Router](./router.md) | core | Accepted | `src/core/router.ts` |
-| [Request handling](./request-handling.md) | application | Draft | — |
+| [Request handling](./request-handling.md) | application | Accepted | — |

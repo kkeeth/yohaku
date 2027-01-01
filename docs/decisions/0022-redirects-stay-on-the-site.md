@@ -1,6 +1,6 @@
 # 0022. redirect() stays on the site unless told otherwise
 
-Status: Proposed (2027-01-01)
+Status: Accepted (2027-01-01)
 
 ## Context
 

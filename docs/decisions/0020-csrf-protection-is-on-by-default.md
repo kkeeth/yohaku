@@ -1,6 +1,6 @@
 # 0020. Protection against cross-site form posts is on by default
 
-Status: Proposed (2027-01-01)
+Status: Accepted (2027-01-01)
 
 ## Context
 
