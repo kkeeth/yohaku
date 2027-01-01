@@ -1,7 +1,7 @@
 // Tests for the request-handling contract: docs/contracts/request-handling.md.
 // Every test is named after the clause it checks.
 
-import { afterEach, describe, expect, test as base, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { ContractError } from '../core/contract'
 import { createRouteTable, type Route, type RouteTable } from '../core/router'
 import {
@@ -17,11 +17,6 @@ import {
   type RenderInput,
 } from './request-handling'
 import source from './request-handling.ts?raw'
-
-// The implementation is not written yet, so every test is expected to fail.
-// `fails` is not `skip`: a test that passes is reported as an error. When the
-// implementation is there, this line goes away and `base` becomes `test`.
-const test = base.fails
 
 declare module './request-handling' {
   interface Context {
@@ -97,7 +92,7 @@ function setup({ pages, loadPage, render, reportError, ...rest }: Setup = {}) {
     }),
     reportError: (error, request) => {
       reported.push([error, request])
-      reportError?.(error, request)
+      return reportError?.(error, request)
     },
   })
 
@@ -241,8 +236,47 @@ describe('the handler: preconditions', () => {
     expectIsContractError('P6', reported[0]?.[0])
   })
 
-  test('P5, P6: violations are reported in production too', async () => {
+  test.each(['hook', 'action', 'loader'] as const)(
+    'P9: a Response with the status 0 from the %s is an error',
+    async (stage) => {
+      const fail = () => Response.error()
+      const { send, steps, reported } = setup({
+        hooks: [guard(stage === 'hook' ? fail : letThrough, '/')],
+        pages: {
+          '/login': {
+            action: stage === 'action' ? fail : () => ({}),
+            ...(stage === 'loader' && { loader: fail }),
+          },
+        },
+      })
+      expect((await send('POST', '/login')).status).toBe(500)
+      expect(steps.at(-1)).toBe(stage)
+      expectIsContractError('P9', reported[0]?.[0])
+    },
+  )
+
+  test.each(['GET', 'HEAD'])(
+    'P9: a Response whose body has been read is an error on %s',
+    async (method) => {
+      const shared = new Response('text')
+      const { send, reported } = setup({
+        pages: { '/about': { loader: () => shared } },
+      })
+      const first = await send('GET', '/about')
+      expect(first.status).toBe(200)
+      expect(await first.text()).toBe('text')
+      expect((await send(method, '/about')).status).toBe(500)
+      expectIsContractError('P9', reported[0]?.[0])
+    },
+  )
+
+  test('P5, P6, P9: violations are reported in production too', async () => {
     vi.stubEnv('NODE_ENV', 'production')
+    const loader = setup({
+      pages: { '/about': { loader: () => Response.error() } },
+    })
+    expect((await loader.send('GET', '/about')).status).toBe(500)
+    expectIsContractError('P9', loader.reported[0]?.[0])
     const hook = setup({ hooks: [guard((() => false) as unknown as Hook)] })
     expect((await hook.send('GET', '/admin/users')).status).toBe(500)
     const action = setup({ pages: { '/login': { action: () => undefined } } })
@@ -913,6 +947,18 @@ describe('invariants', () => {
     expect((await send('GET', '/about')).status).toBe(500)
   })
 
+  test('I1: a reportError that rejects does no harm either', async () => {
+    const { send } = setup({
+      pages: { '/about': { loader: () => Promise.reject(new Error('no')) } },
+      // Vitest fails the run on an unhandled rejection.
+      reportError: async () => {
+        throw new Error('the log is full')
+      },
+    })
+    expect((await send('GET', '/about')).status).toBe(500)
+    await pause()
+  })
+
   test('I2: two requests at the same time do not see each other', async () => {
     const { send } = setup({
       hooks: [
@@ -956,12 +1002,11 @@ describe('invariants', () => {
     expect(first.params).not.toBe(second.params)
   })
 
-  // Already true of the stub, so this one is not expected to fail.
-  base('I3: the module imports nothing but the core', () => {
+  test('I3: the module imports nothing but the core', () => {
     const imported = [...source.matchAll(/\bfrom\s+['"](.+?)['"]/g)]
     expect(imported.length).toBeGreaterThan(0)
     for (const [, path] of imported) expect(path).toMatch(/^\.\.\/core\//)
     expect(source).not.toMatch(/\bimport\s*\(|\brequire\s*\(|\bfetch\s*\(/)
-    expect(source).not.toMatch(/\bprocess\.|\bconsole\./)
+    expect(source).not.toMatch(/\b(process|console)\.\w/)
   })
 })

@@ -31,6 +31,9 @@ It relies on decisions [0017](../decisions/0017-what-the-framework-owns.md) to
 - A **path on this site** is a string that starts with `/`, that `URL`
   resolves to the origin it is resolved against, and whose resulting pathname
   does not start with `//`.
+- A `Response` **can be sent** unless its status is 0, as with
+  `Response.error()`, or its body has already been read, as when one
+  `Response` is returned for two requests.
 
 | `under` | Covers | Does not cover |
 |---|---|---|
@@ -183,6 +186,7 @@ These are about the application's functions.
   `false` must not count as "let through".
 - **P6.** An action does not return `undefined`. That is what a forgotten
   `return` in front of `redirect()` looks like.
+- **P9.** A `Response` that a page function returns can be sent.
 
 They are checked on every call, in production too. A violation is handled like
 a thrown error, with a `ContractError` as the error: the visitor gets a plain
@@ -354,12 +358,14 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 | P4 | `https://example.com/` | throws |
 | P5 | the hook returns `false` | 500, no loader runs |
 | P6 | the action returns nothing | 500 |
+| P9 | the hook, action or loader returns `Response.error()` | 500, nothing later runs |
+| P9 | the loader returns the same `Response` twice | 200, then 500 |
 | P7 | `redirect('https://evil.com')`, `'//evil.com'`, `'/\evil.com'`, `'/<tab>/evil.com'` | throws |
 | P7 | `redirect('/.//evil.com')`, `'/a/..//evil.com'` | throws |
 | P7 | `redirect('about')`, `redirect('')` | throws |
 | P7 | the action returns `redirect(next)`, `next` is `https://evil.com` | 500, no `Location` |
 | P8 | `redirect('javascript:alert(1)', { external: true })`, `'/a'` | throws |
-| P1–P8 | one violation of each with `NODE_ENV=production` | fails as without it |
+| P1–P9 | one violation of each with `NODE_ENV=production` | fails as without it |
 | Q1 | `GET /missing`, `POST /missing` | 404 |
 | Q1 | `GET /users//posts` | 404 |
 | Q2, Q3 | `GET /about/?a=1` | 308 to `/about?a=1` |
@@ -420,10 +426,6 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
    checked. Can wait for hydration, the first module that needs it.
 2. **Custom 404 and 500 pages.** Can wait for server rendering. Until then
    the bodies are plain text.
-3. **A `Response` that cannot be sent.** `Response.error()` stands for a
-   failed connection and has the status 0. Q15, Q20 and Q23 would make it the
-   answer. Recommended: handle it like a thrown error, so the status is 500
-   and `reportError` gets the cause.
 
 A development-only way to turn the check of Q11 off is noted under "Later" in
 the [open questions](../open-questions.md).
