@@ -415,13 +415,15 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 
 ## Open questions
 
-1. **Names of clauses across modules.** `ContractError` carries `'P1'`, and
-   now two contracts have a P1. Recommended: put the module into the message.
-2. **Serialisable loader data**
+1. **Serialisable loader data**
    ([0006](../decisions/0006-mpa-first.md)). What counts, and how it is
    checked. Can wait for hydration, the first module that needs it.
-3. **Custom 404 and 500 pages.** Can wait for server rendering. Until then
+2. **Custom 404 and 500 pages.** Can wait for server rendering. Until then
    the bodies are plain text.
+3. **A `Response` that cannot be sent.** `Response.error()` stands for a
+   failed connection and has the status 0. Q15, Q20 and Q23 would make it the
+   answer. Recommended: handle it like a thrown error, so the status is 500
+   and `reportError` gets the cause.
 
 A development-only way to turn the check of Q11 off is noted under "Later" in
 the [open questions](../open-questions.md).

@@ -32,7 +32,7 @@ function parameterName(segment: string): string {
 /** Checks P1–P6 and P11 for one pattern and returns its shape. */
 function validate(pattern: string): string {
   const fail = (clause: string, reason: string): never => {
-    throw new ContractError(clause, `pattern "${pattern}" ${reason}`)
+    throw new ContractError('router', clause, `pattern "${pattern}" ${reason}`)
   }
 
   // First, so that a line break in a parameter name is not reported as P5.
@@ -84,6 +84,7 @@ class RouteTable {
       const other = patternByShape.get(shape)
       if (other !== undefined) {
         throw new ContractError(
+          'router',
           'P7',
           `pattern "${pattern}" has the same shape as "${other}"`,
         )
@@ -151,15 +152,21 @@ export function matchRoute(table: RouteTable, pathname: string): Match | null {
   if (!RouteTable.isGenuine(table)) {
     const received = table === null ? 'null' : typeof table
     throw new ContractError(
+      'router',
       'P8',
       `table was not made by createRouteTable (received ${received})`,
     )
   }
   if (!pathname.startsWith('/')) {
-    throw new ContractError('P9', `pathname "${pathname}" must start with "/"`)
+    throw new ContractError(
+      'router',
+      'P9',
+      `pathname "${pathname}" must start with "/"`,
+    )
   }
   if (pathname.includes('?') || pathname.includes('#')) {
     throw new ContractError(
+      'router',
       'P10',
       `pathname "${pathname}" must not contain "?" or "#"`,
     )
