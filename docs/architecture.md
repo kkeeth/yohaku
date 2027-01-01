@@ -4,7 +4,9 @@ Status: Draft (2026-12-17)
 
 The layering is decided ([0007](./decisions/0007-onion-architecture-three-layers.md)).
 The request lifecycle below is a sketch: each step becomes precise when its
-module gets a contract.
+module gets a contract. Request handling has a
+[draft](./contracts/request-handling.md), which is the reference for the order
+of the steps once it is accepted.
 
 ## Layers
 
