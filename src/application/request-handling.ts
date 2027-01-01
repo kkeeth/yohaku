@@ -160,13 +160,10 @@ function isSameSiteProven(
   return origin !== null && (origin === url.origin || trusted.has(origin))
 }
 
-/** P9. Without this check, `HEAD` would hide a body that has been read. */
+/** P9. */
 function checkedResponse(response: Response, from: string): Response {
   if (response.status === 0) {
     throw violation('P9', `${from} returned a Response with the status 0`)
-  }
-  if (response.bodyUsed) {
-    throw violation('P9', `${from} returned a Response whose body was read`)
   }
   return response
 }
@@ -279,8 +276,8 @@ export function createHandler(
       return finish(await answer(request, headers), headers, request.method)
     } catch (error) {
       // I1: a broken log must not take the answer with it. The async function
-      // also covers a `reportError` that returns a promise: left alone, its
-      // rejection would end the Node process.
+      // also covers a `reportError` that returns a promise: in Node, a
+      // rejection that nobody handles brings the server down.
       void (async () => reportError(error, request))().catch(() => {})
       return finish(text(500, 'Internal Server Error'), headers, request.method)
     }

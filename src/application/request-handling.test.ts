@@ -255,21 +255,6 @@ describe('the handler: preconditions', () => {
     },
   )
 
-  test.each(['GET', 'HEAD'])(
-    'P9: a Response whose body has been read is an error on %s',
-    async (method) => {
-      const shared = new Response('text')
-      const { send, reported } = setup({
-        pages: { '/about': { loader: () => shared } },
-      })
-      const first = await send('GET', '/about')
-      expect(first.status).toBe(200)
-      expect(await first.text()).toBe('text')
-      expect((await send(method, '/about')).status).toBe(500)
-      expectIsContractError('P9', reported[0]?.[0])
-    },
-  )
-
   test('P5, P6, P9: violations are reported in production too', async () => {
     vi.stubEnv('NODE_ENV', 'production')
     const loader = setup({
@@ -1007,6 +992,6 @@ describe('invariants', () => {
     expect(imported.length).toBeGreaterThan(0)
     for (const [, path] of imported) expect(path).toMatch(/^\.\.\/core\//)
     expect(source).not.toMatch(/\bimport\s*\(|\brequire\s*\(|\bfetch\s*\(/)
-    expect(source).not.toMatch(/\b(process|console)\.\w/)
+    expect(source).not.toMatch(/\bprocess\.|\bconsole\./)
   })
 })

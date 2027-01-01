@@ -31,9 +31,6 @@ It relies on decisions [0017](../decisions/0017-what-the-framework-owns.md) to
 - A **path on this site** is a string that starts with `/`, that `URL`
   resolves to the origin it is resolved against, and whose resulting pathname
   does not start with `//`.
-- A `Response` **can be sent** unless its status is 0, as with
-  `Response.error()`, or its body has already been read, as when one
-  `Response` is returned for two requests.
 
 | `under` | Covers | Does not cover |
 |---|---|---|
@@ -186,7 +183,9 @@ These are about the application's functions.
   `false` must not count as "let through".
 - **P6.** An action does not return `undefined`. That is what a forgotten
   `return` in front of `redirect()` looks like.
-- **P9.** A `Response` that a page function returns can be sent.
+- **P9.** A `Response` that a page function returns does not have the status
+  0. That is what `Response.error()` makes: it stands for a failed connection
+  and cannot be sent.
 
 They are checked on every call, in production too. A violation is handled like
 a thrown error, with a `ContractError` as the error: the visitor gets a plain
@@ -359,7 +358,6 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 | P5 | the hook returns `false` | 500, no loader runs |
 | P6 | the action returns nothing | 500 |
 | P9 | the hook, action or loader returns `Response.error()` | 500, nothing later runs |
-| P9 | the loader returns the same `Response` twice | 200, then 500 |
 | P7 | `redirect('https://evil.com')`, `'//evil.com'`, `'/\evil.com'`, `'/<tab>/evil.com'` | throws |
 | P7 | `redirect('/.//evil.com')`, `'/a/..//evil.com'` | throws |
 | P7 | `redirect('about')`, `redirect('')` | throws |
@@ -426,6 +424,13 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
    checked. Can wait for hydration, the first module that needs it.
 2. **Custom 404 and 500 pages.** Can wait for server rendering. Until then
    the bodies are plain text.
+3. **One `Response` for several requests.** A body can be read only once, so a
+   `Response` made at module scope reaches the first visitor only. Today the
+   second request gets a 500 if the first body has been read by then. If not,
+   it gets a 200 whose body fails while it is sent, and `reportError` hears
+   nothing. Recommended: take hold of the body when a `Response` is returned,
+   so that returning it again is always a 500 that says why. This needs no
+   state of its own: the stream itself knows that it is locked.
 
 A development-only way to turn the check of Q11 off is noted under "Later" in
 the [open questions](../open-questions.md).
