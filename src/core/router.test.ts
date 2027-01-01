@@ -74,6 +74,7 @@ function expectContractError(clause: string, call: () => unknown): void {
     thrown = error
   }
   expect(thrown).toBeInstanceOf(ContractError)
+  expect((thrown as ContractError).module).toBe('router')
   expect((thrown as ContractError).clause).toBe(clause)
 }
 
@@ -226,7 +227,7 @@ describe('matchRoute', () => {
 
     test('P8: the error message says what was received', () => {
       expect(() => matchRoute(null as unknown as RouteTable, '/')).toThrow(
-        'P8: table was not made by createRouteTable (received null)',
+        'router P8: table was not made by createRouteTable (received null)',
       )
     })
 

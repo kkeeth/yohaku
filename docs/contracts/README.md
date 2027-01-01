@@ -25,8 +25,9 @@ Every contract has these sections.
 - **Every `Q` and `I` has at least one test**, named after it:
   `test('Q4: a static segment beats a parameter', …)`.
 - **A violated precondition is the caller's bug.** In development the module
-  throws a `ContractError` naming the clause: its `clause` property holds
-  the identifier (`'P1'`), and its message includes the offending input. The
+  throws a `ContractError` naming the clause: its `module` property holds the
+  contract (`'router'`), its `clause` property the identifier (`'P1'`), and
+  its message starts with both and includes the offending input. The
   module's behaviour in production when a precondition is violated is
   unspecified, unless the contract says otherwise.
 - **A violated postcondition or invariant is this module's bug.**

@@ -11,7 +11,7 @@ delete what is no longer true.
 | Module | Contract | Tests | Code |
 |---|---|---|---|
 | Router | Accepted | 106, all passing | `src/core/router.ts` |
-| Request handling | Accepted | — | — |
+| Request handling | Accepted | 148, waiting for the code | types only, `src/application/request-handling.ts` |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
@@ -26,16 +26,19 @@ delete what is no longer true.
 - The router tests, tooling and implementation were merged in pull
   request #5.
 
-## Next step: tests for request handling
+## Next step: implement request handling
 
 The [contract](./contracts/request-handling.md) and decisions 0017 to 0022
-were accepted on 2027-01-01.
+were accepted on 2027-01-01. The tests are written, and
+`src/application/request-handling.ts` has the types and functions that only
+throw.
 
-1. Write the tests from the contract's table, in their own pull request.
-2. Write the implementation, in another one.
+1. Write the implementation in that file.
+2. In the test file, remove the line `const test = base.fails` and import
+   `test` directly. Until then a test that passes is reported as an error,
+   so this cannot be forgotten.
 
-The contract has three open questions. Only the first matters for the tests:
-how a `ContractError` names the module, now that two contracts have a P1.
+The contract's two open questions can wait for the modules that need them.
 
 Still to decide later:
 
