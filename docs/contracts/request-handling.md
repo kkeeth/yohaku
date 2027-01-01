@@ -11,7 +11,8 @@ layer ([0004](../decisions/0004-core-is-request-to-response.md),
 of its own.
 
 It relies on decisions [0017](../decisions/0017-what-the-framework-owns.md) to
-[0021](../decisions/0021-no-session-management.md), which are still proposed.
+[0022](../decisions/0022-redirects-stay-on-the-site.md), which are still
+proposed.
 
 ## Terms
 
@@ -104,7 +105,13 @@ function createHandler(
   options: HandlerOptions,
 ): (request: Request) => Promise<Response>
 
-function redirect(location: string, status?: 303 | 307 | 308): Response
+interface RedirectOptions {
+  readonly status?: 303 | 307 | 308
+  /** Set to `true` to leave this site. */
+  readonly external?: boolean
+}
+
+function redirect(location: string, options?: RedirectOptions): Response
 function notFound(): Response
 function invalid<T>(data: T): Invalid<T>
 ```
@@ -242,8 +249,8 @@ Requests with another method are not checked.
 - **Q20.** If the action returns a `Response`, that is the answer.
 - **Q21.** After the action has returned a `Response`, the loader does not
   run.
-- **Q22.** If the action does not run or returns data, and the page has a
-  loader, the loader runs exactly once, after the hooks and the action.
+- **Q22.** On a request that every covering hook has let through, and whose
+  action, if one ran, has returned data, the page's loader runs exactly once.
 - **Q23.** If the loader returns a `Response`, that is the answer.
 - **Q24.** After the loader has returned a `Response`, nothing is rendered.
 - **Q25.** `render` receives what the loader returned as `data`.
@@ -254,8 +261,7 @@ Requests with another method are not checked.
 - **Q28.** A rendered page has the string from `render` as its body.
 - **Q29.** A rendered page has the `Content-Type` `text/html; charset=utf-8`.
 
-Q22 is about requests that the hooks have let through (Q14) and where nothing
-has thrown (Q35). On `HEAD` the body of Q28 is left out (Q10).
+On `HEAD` the body of Q28 is left out (Q10).
 
 ### Postconditions: input
 
@@ -270,6 +276,10 @@ has thrown (Q35). On `HEAD` the body of Q28 is left out (Q10).
 Q32 and Q33 hold for every response after the first page function has started,
 also for a 500.
 
+This is how a hook renews a session cookie on a response it does not make. The
+alternative, hooks that wrap the rest (`next()`), would make Q14 depend on
+every hook being written correctly.
+
 ### Postconditions: errors
 
 - **Q34.** If a page function, `loadPage` or `render` throws, the status is
@@ -278,13 +288,6 @@ also for a 500.
 - **Q36.** The body of a 500 response is the same whatever was thrown.
 - **Q37.** What was thrown is passed to `reportError` exactly once.
 
-### Postconditions: helpers
-
-- **Q38.** `redirect(location)` returns a `Response` with that `Location`.
-- **Q39.** The status of `redirect()` is the one given, or 303 if none is.
-- **Q40.** `notFound()` returns a `Response` with the status and the body of
-  Q1.
-
 ### Invariants
 
 - **I1.** The handler never rejects. Whatever happens, there is a `Response`,
@@ -292,6 +295,31 @@ also for a 500.
 - **I2.** No state is shared between requests: `context`, `headers` and
   `params` are new objects for each one (constitutional invariant 4).
 - **I3.** The module performs no I/O except through the ports.
+
+## Helpers
+
+### Preconditions
+
+- **P7.** Without `external: true`, the `location` of `redirect()` is a path
+  on this site: it starts with `/`, `URL` resolves it to the origin it is
+  resolved against, and the resulting pathname does not start with `//`.
+- **P8.** With `external: true`, the `location` is an absolute `http:` or
+  `https:` URL.
+
+They are checked on every call, in production too, because the value may come
+from the request. A violation throws a `ContractError`, which inside a page
+function leads to a 500 (Q34). Comparing only the first characters is not
+enough for P7: browsers read `/\evil.com` as another site, and
+`/.//evil.com` becomes `//evil.com` once it is normalised.
+
+### Postconditions
+
+- **Q38.** `redirect(location)` returns a `Response` whose `Location` is
+  `location` as `URL` writes it. For a path that is the pathname, query and
+  fragment, so `/café` becomes `/caf%C3%A9`.
+- **Q39.** The status of `redirect()` is the one given, or 303 if none is.
+- **Q40.** `notFound()` returns a `Response` with the status and the body of
+  Q1.
 
 ## Threats handled
 
@@ -304,6 +332,7 @@ From the [threat model](../security.md).
 | T5. The trailing-slash redirect leaves the site | Q4 |
 | T6. Another site submits a form as the visitor | Q11 |
 | T9. An error page shows a secret | Q36 |
+| T11. A link decides where a redirect goes | P7 |
 
 ## Test cases
 
@@ -320,6 +349,11 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 | P4 | `https://example.com/` | throws |
 | P5 | the hook returns `false` | 500, no loader runs |
 | P6 | the action returns nothing | 500 |
+| P7 | `redirect('https://evil.com')`, `'//evil.com'`, `'/\evil.com'`, `'/<tab>/evil.com'` | throws |
+| P7 | `redirect('/.//evil.com')`, `'/a/..//evil.com'` | throws |
+| P7 | `redirect('about')`, `redirect('')` | throws |
+| P7 | the action returns `redirect(next)`, `next` is `https://evil.com` | 500, no `Location` |
+| P8 | `redirect('javascript:alert(1)', { external: true })`, `'/a'` | throws |
 | Q1 | `GET /missing`, `POST /missing` | 404 |
 | Q1 | `GET /users//posts` | 404 |
 | Q2, Q3 | `GET /about/?a=1` | 308 to `/about?a=1` |
@@ -357,7 +391,10 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 | Q34–Q37 | `loadPage`, the hook, action, loader and `render` throw in turn | 500, same body, reported once, nothing later runs |
 | Q34 | `DELETE /login`, `loadPage` throws | 500 |
 | Q34 | the loader throws `redirect('/')` | 500 |
-| Q38, Q39 | `redirect('/a')`, `redirect('/a', 308)` | 303 and 308, to `/a` |
+| Q38, Q39 | `redirect('/a?b=1#c')`, `redirect('/a', { status: 308 })` | 303 to `/a?b=1#c`, 308 to `/a` |
+| Q38 | `redirect('/café')` | `Location: /caf%C3%A9` |
+| Q38 | `redirect('https://example.com/', { external: true })` | `Location: https://example.com/` |
+| Q27 | the action returns data without `invalid()` | 200, rendered with that data |
 | Q40 | `notFound()` | status and body of `GET /missing` |
 | I1 | `reportError` throws | 500 |
 | I2 | two requests at the same time, different users | neither sees the other's data |
@@ -372,30 +409,13 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 
 ## Open questions
 
-The first five are details that came up while writing. Each has a
-recommendation, which the text above follows where it can.
-
-1. **A `POST` with neither header.** Current browsers always send at least
-   one, so it is a very old browser or not a browser. Recommended: 403.
-   Letting it through would be harmless in most cases, but "no proof, no
-   write" is easier to rely on.
-2. **Turning the check of Q11 off.** Recommended: no option.
-   `trustedOrigins` covers the known needs.
-3. **`headers` on the input.** A hook that renews a session has to set a
-   cookie on a response it does not make. Recommended: as in Q32 and Q33. The
-   alternative, hooks that wrap the rest (`next()`), makes Q14 depend on
-   every hook being written correctly.
-4. **Data from an action without `invalid()`.** Recommended: render with
-   status 200, for example for a search form that posts. The alternative is to
-   allow only a `Response` or `invalid()`.
-5. **`redirect()` to another site.** `redirect(form.get('next'))` lets a
-   crafted link send visitors anywhere. Recommended: `redirect()` accepts only
-   a path on this site, and another site needs an explicit option. This is not
-   in the clauses yet.
-6. **Names of clauses across modules.** `ContractError` carries `'P1'`, and
+1. **Names of clauses across modules.** `ContractError` carries `'P1'`, and
    now two contracts have a P1. Recommended: put the module into the message.
-7. **Serialisable loader data**
+2. **Serialisable loader data**
    ([0006](../decisions/0006-mpa-first.md)). What counts, and how it is
    checked. Can wait for hydration, the first module that needs it.
-8. **Custom 404 and 500 pages.** Can wait for server rendering. Until then
+3. **Custom 404 and 500 pages.** Can wait for server rendering. Until then
    the bodies are plain text.
+
+A development-only way to turn the check of Q11 off is noted under "Later" in
+the [open questions](../open-questions.md).

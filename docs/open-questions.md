@@ -79,6 +79,14 @@ record or a contract and is removed from this list.
 
 ## Later
 
+- **A development-only switch for the CSRF check.** The first version has
+  none ([0020](./decisions/0020-csrf-protection-is-on-by-default.md)). Look at
+  it again once the request handler can be used: is adding
+  `Sec-Fetch-Site: same-origin` to `curl` and tests a burden? SvelteKit skips
+  its check in development. The price is that a post which fails in
+  production works in development. A switch must have no effect in
+  production, so it depends on how "development" is detected (see
+  "Development-only checks" above).
 - Client navigation as an opt-in enhancement
   ([0006](./decisions/0006-mpa-first.md)).
 - Static pre-rendering of pages that need no request data.

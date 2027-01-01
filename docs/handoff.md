@@ -16,7 +16,7 @@ delete what is no longer true.
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
 
-- Decisions 0001–0021 are recorded in [`decisions/`](./decisions/).
+- Decisions 0001–0022 are recorded in [`decisions/`](./decisions/).
 - Every pull request against `main` gets an AI review
   ([0013](./decisions/0013-ai-review-on-pull-requests.md)). Its checklist is
   `.claude/review/checklist.md`.
@@ -29,10 +29,11 @@ delete what is no longer true.
 ## Next step: accept the request-handling contract
 
 The points to decide were discussed with the maintainer on 2027-01-01. The
-results are decisions 0017 to 0021 and the draft in
+results are decisions 0017 to 0022 and the draft in
 [`contracts/request-handling.md`](./contracts/request-handling.md).
 
-1. Go through the draft's open questions with the maintainer.
+1. Get the maintainer's answer on the three guards against silent mistakes
+   (P3, P5 and P6 of the draft). The other points are answered.
 2. Set the decisions and the contract to Accepted when the maintainer agrees,
    and remove the answered entries from the
    [open questions](./open-questions.md).
@@ -67,7 +68,8 @@ Still to decide later:
 - Design is discussed in Japanese; everything in the repository is English.
 - Explain a term the first time it appears, with a small example. Terms that
   needed explaining so far: segment, percent-encoding, catch-all, optional
-  segment, branded type, status 308, status 405, CSRF.
+  segment, branded type, status 308, status 405, CSRF,
+  open redirect.
 - Give a recommendation with each question, and say which points are real
   decisions and which can simply follow the draft.
 - Refer to a contract clause by what it says, not only by its number.

@@ -23,6 +23,24 @@ Two defences are common.
 The framework checks the headers of every `POST`, and the check is on without
 any setting. An application can list other origins it trusts.
 
+- A `POST` with neither header is refused with 403. Current browsers always
+  send at least one of the two.
+- There is no setting that turns the check off. A browser on `localhost` sends
+  the headers too, and a test or `curl` can add
+  `Sec-Fetch-Site: same-origin`. If this turns out to be a burden, a
+  development-only switch can be added; that is noted in the
+  [open questions](../open-questions.md).
+
+For comparison, from the source of the versions current at the time:
+
+| | Next.js 16.5.3 (Server Actions) | SvelteKit 3.7.0 |
+|---|---|---|
+| Compares | `Origin` with the host | `Origin` with the site's origin |
+| No `Origin` header | let through, with a warning | 403 for form posts |
+| Other trusted sites | `allowedOrigins` | `trustedOrigins` |
+| In development | no exception found | not checked |
+| Turning it off | no setting found | `trustedOrigins: ['*']` |
+
 ## Consequences
 
 - A forgotten setting cannot leave an application open.

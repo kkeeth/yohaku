@@ -40,6 +40,7 @@ binding only through a contract or a decision record.
 | T8 | Island props break out of the `<script>` that carries them | Hydration contract | **Open**: `</script>` inside a string must stay data |
 | T9 | An error page shows a stack trace or a secret | Request-handling contract | **Open**; [draft](./contracts/request-handling.md) |
 | T10 | A null character or a line break in a path reaches a file path, a header or a log | [Router contract](./contracts/router.md), Q11 | Decided |
+| T11 | A link decides where a redirect goes, for example `/login?next=https://evil.com` | Request-handling contract | **Open**; [draft](./contracts/request-handling.md) |
 
 ### T4. A guard is bypassed with another spelling of the URL
 

@@ -61,3 +61,4 @@ Decisions and contracts carry a status line.
 | [0019](./decisions/0019-hooks-guard-route-patterns.md) | Hooks guard route patterns, and nothing runs before them | Proposed |
 | [0020](./decisions/0020-csrf-protection-is-on-by-default.md) | Protection against cross-site form posts is on by default | Proposed |
 | [0021](./decisions/0021-no-session-management.md) | The framework does not manage sessions | Proposed |
+| [0022](./decisions/0022-redirects-stay-on-the-site.md) | `redirect()` stays on the site unless told otherwise | Proposed |
