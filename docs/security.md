@@ -33,12 +33,12 @@ binding only through a contract or a decision record.
 | T1 | Server code or secrets reach the client bundle | Constitution 1 | Decided; test comes with the Vite plugin |
 | T2 | One request sees another request's data | Constitution 4 | Decided; test comes with request handling |
 | T3 | A public entry point nobody noticed | [0002](./decisions/0002-no-implicit-rpc.md) | Decided |
-| T4 | A guard is bypassed with another spelling of the URL | Request-handling contract | **Open**, see below |
-| T5 | The trailing-slash redirect sends visitors to another site | Request-handling contract | **Open**, see below |
-| T6 | Another site submits a form as the visitor (CSRF) | Request-handling contract | **Open** ([open questions](./open-questions.md)) |
+| T4 | A guard is bypassed with another spelling of the URL | Request-handling contract | **Open**, see below; [draft](./contracts/request-handling.md) |
+| T5 | The trailing-slash redirect sends visitors to another site | Request-handling contract | **Open**, see below; [draft](./contracts/request-handling.md) |
+| T6 | Another site submits a form as the visitor (CSRF) | Request-handling contract | **Open**; [draft](./contracts/request-handling.md) |
 | T7 | User text runs as script in the page (XSS) | Server-rendering contract | **Open**: confirm what `@riotjs/ssr` escapes, in text and in attributes |
 | T8 | Island props break out of the `<script>` that carries them | Hydration contract | **Open**: `</script>` inside a string must stay data |
-| T9 | An error page shows a stack trace or a secret | Request-handling contract | **Open** |
+| T9 | An error page shows a stack trace or a secret | Request-handling contract | **Open**; [draft](./contracts/request-handling.md) |
 | T10 | A null character or a line break in a path reaches a file path, a header or a log | [Router contract](./contracts/router.md), Q11 | Decided |
 
 ### T4. A guard is bypassed with another spelling of the URL

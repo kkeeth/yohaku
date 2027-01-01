@@ -20,6 +20,7 @@ or after it had failed, the database would be reached without permission.
   it covers a request is decided on the pattern of the matched route, segment
   by segment. `/admin` covers `/admin` and `/admin/users`, not
   `/administrator`.
+  This makes precise what 0002 calls a URL prefix.
 - Hooks are one ordered list, and they run one after another.
 - No action, loader or render starts before every covering hook has let the
   request through.
@@ -34,3 +35,6 @@ or after it had failed, the database would be reached without permission.
 - A guard on a pattern that covers no page is probably a typing mistake, and
   it would leave the pages open. It is an error at start-up.
 - Requests that match no page run no hooks.
+- The page's module is loaded before the hooks run, because only the module
+  says whether the page accepts a `POST`. Its top-level code must therefore
+  not do anything that needs permission.

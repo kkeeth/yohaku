@@ -40,6 +40,7 @@ It relies on decisions [0017](../decisions/0017-what-the-framework-owns.md) to
 ```
 Request
   ├─ no route ─────────────── trailing slash? ─▶ 308, otherwise 404
+  ├─ loadPage
   ├─ method not supported ────────────────────▶ 405
   ├─ POST, not same-site proven ──────────────▶ 403
   ├─ covering hooks, in order ── a Response? ─▶ that Response
@@ -132,9 +133,10 @@ const requireLogin = {
   },
 }
 
+// The page /admin/orders/[id]
 export async function loader({ params, context }) {
   const order = await db.findOrder(params.id)
-  if (order?.ownerId !== context.user.id) return notFound()
+  if (!order || order.ownerId !== context.user?.id) return notFound()
   return { order }
 }
 
@@ -180,83 +182,108 @@ a thrown error, with a `ContractError` as the error.
 
 - **Q1.** If no route matches and Q2 does not apply, the status is 404.
 - **Q2.** If the pathname is not `/`, ends with `/`, and matches a route
-  without that last `/`, the status is 308 and `Location` is the shorter
-  pathname followed by the query string.
-- **Q3.** The `Location` of Q2 never leads to another origin.
+  without that last `/`, the status is 308.
+- **Q3.** The `Location` of a 308 from Q2 is the shorter pathname followed by
+  the query string.
+- **Q4.** That `Location` never leads to another origin.
 
-Q3 follows from Q2: `//evil.com` has an empty segment, so it matches no route
+Q4 follows from Q2: `//evil.com` has an empty segment, so it matches no route
 and the answer to `//evil.com/` is 404. It is stated separately because it is
 what T5 of the [threat model](../security.md) asks for. Repeated slashes are
 not repaired: `/users//posts` is 404.
+
+### Postconditions: loading the page
+
+- **Q5.** If a route matches, `loadPage` is called exactly once, before the
+  method is checked.
+- **Q6.** If no route matches, `loadPage` is not called.
+
+The page has to be loaded first because only it knows whether there is an
+action. Loading runs the top-level code of the application's module, but none
+of its page functions. If it fails, the answer is 500 whatever the method
+(Q34).
 
 ### Postconditions: method
 
 A page supports `GET` and `HEAD`, and `POST` if it has an action.
 
-- **Q4.** If a route matches and the page does not support the method, the
+- **Q7.** If a route matches and the page does not support the method, the
   status is 405.
-- **Q5.** A 405 response has an `Allow` header listing the methods the page
+- **Q8.** A 405 response has an `Allow` header listing the methods the page
   supports.
-- **Q6.** The answer to `HEAD` has the status and the headers that `GET` would
-  have, and no body.
+- **Q9.** The answer to `HEAD` has the status and headers that `GET` would
+  have.
+- **Q10.** The answer to `HEAD` has no body.
 
 ### Postconditions: where a post comes from
 
-- **Q7.** If a page supports `POST` and the request is not same-site proven,
-  the status is 403.
+- **Q11.** If the method is `POST`, the page supports it, and the request is
+  not same-site proven, the status is 403.
+
+Requests with another method are not checked.
 
 ### Postconditions: hooks
 
-- **Q8.** The covering hooks run in the order of the list, each after the one
+- **Q12.** The covering hooks run in the order of the list, each after the one
   before it has finished.
-- **Q9.** A hook that does not cover the matched route does not run.
-- **Q10.** No action, loader or render starts before every covering hook has
+- **Q13.** A hook that does not cover the matched route does not run.
+- **Q14.** No action, loader or render starts before every covering hook has
   returned `undefined`.
-- **Q11.** If a hook returns a `Response`, that is the answer, and no later
-  hook runs.
-- **Q12.** No page function runs for a request that is answered by Q1, Q2, Q4
-  or Q7.
+- **Q15.** If a hook returns a `Response`, that is the answer.
+- **Q16.** After a hook has returned a `Response`, no later hook runs.
+- **Q17.** No page function runs for a request that is answered by Q1, Q2, Q7
+  or Q11.
 
 ### Postconditions: action and loader
 
-- **Q13.** On `POST` the action runs exactly once.
-- **Q14.** On `GET` and `HEAD` no action runs.
-- **Q15.** If the action returns a `Response`, that is the answer, and the
-  loader does not run.
-- **Q16.** If the page is going to be rendered and has a loader, the loader
-  runs exactly once, after the action if there is one.
-- **Q17.** If the loader returns a `Response`, that is the answer, and nothing
-  is rendered.
-- **Q18.** `render` receives what the loader returned as `data`, and what the
-  action returned as `actionData`. For `invalid(data)` that is the `data`
-  inside.
-- **Q19.** A rendered page has the status 422 if the action returned
+- **Q18.** On a `POST` that every covering hook has let through, the action
+  runs exactly once.
+- **Q19.** On `GET` and `HEAD` no action runs.
+- **Q20.** If the action returns a `Response`, that is the answer.
+- **Q21.** After the action has returned a `Response`, the loader does not
+  run.
+- **Q22.** If the action does not run or returns data, and the page has a
+  loader, the loader runs exactly once, after the hooks and the action.
+- **Q23.** If the loader returns a `Response`, that is the answer.
+- **Q24.** After the loader has returned a `Response`, nothing is rendered.
+- **Q25.** `render` receives what the loader returned as `data`.
+- **Q26.** `render` receives what the action returned as `actionData`. For
+  `invalid(data)` that is the `data` inside.
+- **Q27.** A rendered page has the status 422 if the action returned
   `invalid(data)`, and 200 otherwise.
-- **Q20.** A rendered page has the string from `render` as its body and
-  `text/html; charset=utf-8` as its `Content-Type`.
+- **Q28.** A rendered page has the string from `render` as its body.
+- **Q29.** A rendered page has the `Content-Type` `text/html; charset=utf-8`.
+
+Q22 is about requests that the hooks have let through (Q14) and where nothing
+has thrown (Q35). On `HEAD` the body of Q28 is left out (Q10).
 
 ### Postconditions: input
 
-- **Q21.** All page functions of one request receive the same `context`
+- **Q30.** All page functions of one request receive the same `context`
   object.
-- **Q22.** `route` and `params` are the result of `matchRoute`.
-- **Q23.** Every header a page function put into `headers` is in the response,
-  whichever step produced it. `Set-Cookie` is added to the ones already there.
-  For any other name, a value the `Response` already has is kept.
+- **Q31.** `route` and `params` are the result of `matchRoute`.
+- **Q32.** Every `Set-Cookie` that a page function put into `headers` is in
+  the response, next to the ones the response already has.
+- **Q33.** Any other header that a page function put into `headers` is in the
+  response, unless the response already has one of that name.
+
+Q32 and Q33 hold for every response after the first page function has started,
+also for a 500.
 
 ### Postconditions: errors
 
-- **Q24.** If a page function or a port throws, the status is 500. This holds
-  for a thrown `Response` too.
-- **Q25.** No later step starts after something has thrown.
-- **Q26.** The body of a 500 response is the same whatever was thrown.
-- **Q27.** What was thrown is passed to `reportError` exactly once.
+- **Q34.** If a page function, `loadPage` or `render` throws, the status is
+  500. This holds for a thrown `Response` too.
+- **Q35.** No later step starts after something has thrown.
+- **Q36.** The body of a 500 response is the same whatever was thrown.
+- **Q37.** What was thrown is passed to `reportError` exactly once.
 
 ### Postconditions: helpers
 
-- **Q28.** `redirect(location)` returns a `Response` with that `Location` and
-  the status 303, or the status it was given.
-- **Q29.** `notFound()` returns the same answer as Q1.
+- **Q38.** `redirect(location)` returns a `Response` with that `Location`.
+- **Q39.** The status of `redirect()` is the one given, or 303 if none is.
+- **Q40.** `notFound()` returns a `Response` with the status and the body of
+  Q1.
 
 ### Invariants
 
@@ -273,10 +300,10 @@ From the [threat model](../security.md).
 | Threat | Clauses |
 |---|---|
 | T2. One request sees another request's data | I2 |
-| T4. A guard is bypassed with another spelling of the URL | Q8, Q10 and the definition of "covers" |
-| T5. The trailing-slash redirect leaves the site | Q3 |
-| T6. Another site submits a form as the visitor | Q7 |
-| T9. An error page shows a secret | Q26 |
+| T4. A guard is bypassed with another spelling of the URL | Q12, Q14 and the definition of "covers" |
+| T5. The trailing-slash redirect leaves the site | Q4 |
+| T6. Another site submits a form as the visitor | Q11 |
+| T9. An error page shows a secret | Q36 |
 
 ## Test cases
 
@@ -295,38 +322,43 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 | P6 | the action returns nothing | 500 |
 | Q1 | `GET /missing`, `POST /missing` | 404 |
 | Q1 | `GET /users//posts` | 404 |
-| Q2 | `GET /about/?a=1` | 308 to `/about?a=1` |
-| Q2 | `POST /login/` | 308 to `/login` |
-| Q2 | `GET /missing/` | 404 |
-| Q3 | `GET //evil.com/`, `GET /\evil.com/` | 404 |
-| Q4, Q5 | `POST /about` | 405, `Allow: GET, HEAD` |
-| Q4, Q5 | `DELETE /login` | 405, `Allow: GET, HEAD, POST` |
-| Q6 | `HEAD /about` | as `GET`, empty body |
-| Q7 | `POST /login`, `Sec-Fetch-Site: cross-site` | 403 |
-| Q7 | `POST /login`, `Sec-Fetch-Site: same-site` | 403 |
-| Q7 | `POST /login`, only `Origin` of this site | the action runs |
-| Q7 | `POST /login`, only `Origin: null` | 403 |
-| Q7 | `POST /login`, neither header | 403 |
-| Q7 | `POST /login`, `Origin` in `trustedOrigins` | the action runs |
-| Q8 | two covering hooks, the first one slow | the second starts after the first |
-| Q9 | `GET /administrator` | the hook does not run |
-| Q10 | `GET /%61dmin/users`, the hook answers 303 | 303, no loader runs |
-| Q10 | `GET /admin/users`, a slow hook | the loader starts after it |
-| Q11 | the first of two hooks answers 303 | 303, the second does not run |
-| Q12 | each request above that gives 308, 403, 404 or 405 | no page function runs |
-| Q13, Q14 | `POST`, `GET` and `HEAD /login` | the action runs once, never, never |
-| Q15 | the action returns `redirect('/')` | 303, no loader runs |
-| Q16, Q18, Q19 | the action returns `invalid({ message })` | 422, rendered with `message` and the loader's data |
-| Q17 | the loader returns `notFound()` | 404, nothing rendered |
-| Q19, Q20 | `GET /about` | 200, HTML |
-| Q21 | the hook sets `context.user` | action and loader see it |
-| Q22 | `GET /orders/42` | `params` is `{ id: '42' }` |
-| Q23 | the hook adds `Set-Cookie`, the action redirects with another | both cookies are in the response |
-| Q23 | the hook adds `Set-Cookie`, the loader throws | 500 with the cookie |
-| Q24–Q27 | the hook, `loadPage`, action, loader and `render` throw in turn | 500, same body, reported once, nothing later runs |
-| Q24 | the loader throws `redirect('/')` | 500 |
-| Q28 | `redirect('/a')`, `redirect('/a', 308)` | 303, 308 |
-| Q29 | `notFound()` | status and body of `GET /missing` |
+| Q2, Q3 | `GET /about/?a=1` | 308 to `/about?a=1` |
+| Q2, Q3 | `POST /login/` | 308 to `/login` |
+| Q1 | `GET /missing/` | 404 |
+| Q4 | `GET //evil.com/`, `GET /\evil.com/` | 404 |
+| Q5 | `GET /about`, `POST /about` | `loadPage` is called once |
+| Q6 | `GET /missing`, `GET /about/` | `loadPage` is not called |
+| Q7, Q8 | `POST /about` | 405, `Allow: GET, HEAD` |
+| Q7, Q8 | `DELETE /login` | 405, `Allow: GET, HEAD, POST` |
+| Q9, Q10 | `HEAD /about` | status and headers of `GET`, no body |
+| Q11 | `POST /login`, `Sec-Fetch-Site: cross-site` | 403 |
+| Q11 | `POST /login`, `Sec-Fetch-Site: same-site` | 403 |
+| Q11 | `POST /login`, only `Origin` of this site | the action runs |
+| Q11 | `POST /login`, only `Origin: null` | 403 |
+| Q11 | `POST /login`, neither header | 403 |
+| Q11 | `POST /login`, `Origin` in `trustedOrigins` | the action runs |
+| Q11 | `GET /login`, `Sec-Fetch-Site: cross-site` | 200 |
+| Q12 | two covering hooks, the first one slow | the second starts after the first |
+| Q13 | `GET /administrator` | the hook does not run |
+| Q14, Q15 | `GET /%61dmin/users`, the hook answers 303 | 303, no loader runs |
+| Q14 | `GET /admin/users`, a slow hook | the loader starts after it |
+| Q16 | the first of two hooks answers 303 | the second does not run |
+| Q17 | each request above that gives 308, 403, 404 or 405 | no page function runs |
+| Q18, Q19 | `POST`, `GET` and `HEAD /login` | the action runs once, never, never |
+| Q20, Q21 | the action returns `redirect('/')` | 303, no loader runs |
+| Q22, Q25–Q27 | the action returns `invalid({ message })` | 422, rendered with `message` and the loader's data |
+| Q23, Q24 | the loader returns `notFound()` | 404, nothing rendered |
+| Q27–Q29 | `GET /about` | 200, the rendered HTML |
+| Q30 | the hook sets `context.user` | the loader sees it |
+| Q31 | `GET /orders/42` | `params` is `{ id: '42' }` |
+| Q32 | the hook adds `Set-Cookie`, the action redirects with another | both cookies are in the response |
+| Q32 | the hook adds `Set-Cookie`, the loader throws | 500 with the cookie |
+| Q33 | the hook and the action's `Response` both set `Cache-Control` | the value of the `Response` |
+| Q34–Q37 | `loadPage`, the hook, action, loader and `render` throw in turn | 500, same body, reported once, nothing later runs |
+| Q34 | `DELETE /login`, `loadPage` throws | 500 |
+| Q34 | the loader throws `redirect('/')` | 500 |
+| Q38, Q39 | `redirect('/a')`, `redirect('/a', 308)` | 303 and 308, to `/a` |
+| Q40 | `notFound()` | status and body of `GET /missing` |
 | I1 | `reportError` throws | 500 |
 | I2 | two requests at the same time, different users | neither sees the other's data |
 | I3 | | checked by the imports: nothing from Node, Vite or Riot |
@@ -336,7 +368,7 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
 - **Several actions on one page.** Use a field in the form, or another page.
 - **Layouts with their own loader.**
 - **Routes without a page**, such as a JSON endpoint or a webhook. A webhook
-  would fail Q7, since it comes from another server.
+  would fail Q11, since it comes from another server.
 
 ## Open questions
 
@@ -347,11 +379,11 @@ recommendation, which the text above follows where it can.
    one, so it is a very old browser or not a browser. Recommended: 403.
    Letting it through would be harmless in most cases, but "no proof, no
    write" is easier to rely on.
-2. **Turning the check of Q7 off.** Recommended: no option.
+2. **Turning the check of Q11 off.** Recommended: no option.
    `trustedOrigins` covers the known needs.
 3. **`headers` on the input.** A hook that renews a session has to set a
-   cookie on a response it does not make. Recommended: as in Q23. The
-   alternative, hooks that wrap the rest (`next()`), makes Q10 depend on
+   cookie on a response it does not make. Recommended: as in Q32 and Q33. The
+   alternative, hooks that wrap the rest (`next()`), makes Q14 depend on
    every hook being written correctly.
 4. **Data from an action without `invalid()`.** Recommended: render with
    status 200, for example for a search form that posts. The alternative is to
