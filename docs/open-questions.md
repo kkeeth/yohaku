@@ -32,8 +32,6 @@ record or a contract and is removed from this list.
   A companion file makes constitutional invariant 1 simple to enforce — the
   client build never imports `*.server.*`. Functions inside the `.riot` file
   need the compiler to strip them reliably.
-- **Signatures.** What a loader and an action receive (request, params,
-  context) and what they may return (data, redirect, error).
 - **Serialisable results.** How "a loader returns a serialisable value"
   ([0006](./decisions/0006-mpa-first.md)) is defined and checked.
 - **Layouts.** How a shared shell around several pages is expressed, and
@@ -42,28 +40,8 @@ record or a contract and is removed from this list.
 
 ## Request handling
 
-- **Trailing-slash redirect.** `/about/` redirects to `/about`
-  ([0010](./decisions/0010-one-url-per-page-no-trailing-slash.md)). Still to
-  specify: the status code (308 keeps the method, 301 is the traditional
-  choice), that the query string is kept, and that it never leaves the site
-  (T5 in the [threat model](./security.md)).
-- **Repeated slashes.** `/users//posts` matches no route. Decide whether
-  request handling answers 404 or redirects to `/users/posts`. T5 applies to
-  such a redirect too.
 - **Files to patterns.** The adapter that maps `pages/` to patterns, including
   `index` files.
-
-## Hooks, sessions and authorisation
-
-- **Hook API.** How a function that runs before every matching request is
-  declared, and how it guards a URL prefix. Comparing the raw pathname is not
-  enough (T4 in the [threat model](./security.md)).
-- **Request context.** What it contains and how hooks add to it (for example
-  the current user).
-- **Sessions.** Whether the framework ships a session helper or only the place
-  to plug one in.
-- **CSRF.** Form posts need protection. Decide whether it is built in and on
-  by default.
 
 ## Hydration
 
@@ -83,6 +61,14 @@ record or a contract and is removed from this list.
 
 ## Later
 
+- **A development-only switch for the CSRF check.** The first version has
+  none ([0020](./decisions/0020-csrf-protection-is-on-by-default.md)). Look at
+  it again once the request handler can be used: is adding
+  `Sec-Fetch-Site: same-origin` to `curl` and tests a burden? SvelteKit skips
+  its check in development. The price is that a post which fails in
+  production works in development. A switch must have no effect in
+  production, so it depends on how "development" is detected (see
+  "Development-only checks" above).
 - Client navigation as an opt-in enhancement
   ([0006](./decisions/0006-mpa-first.md)).
 - Static pre-rendering of pages that need no request data.

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-30
+Last updated: 2027-01-01
 
 A note for whoever continues the work, human or assistant. It records where
 things stand and what comes next. Update it at the end of a working session;
@@ -11,12 +11,12 @@ delete what is no longer true.
 | Module | Contract | Tests | Code |
 |---|---|---|---|
 | Router | Accepted | 106, all passing | `src/core/router.ts` |
-| Request handling | not started | — | — |
+| Request handling | Accepted | — | — |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
 
-- Decisions 0001–0016 are recorded in [`decisions/`](./decisions/).
+- Decisions 0001–0022 are recorded in [`decisions/`](./decisions/).
 - Every pull request against `main` gets an AI review
   ([0013](./decisions/0013-ai-review-on-pull-requests.md)). Its checklist is
   `.claude/review/checklist.md`.
@@ -26,26 +26,23 @@ delete what is no longer true.
 - The router tests, tooling and implementation were merged in pull
   request #5.
 
-## Next step: the request-handling contract
+## Next step: tests for request handling
 
-Request handling covers hooks, loaders and actions. It has many open points,
-so the agreed way to start is:
+The [contract](./contracts/request-handling.md) and decisions 0017 to 0022
+were accepted on 2027-01-01.
 
-1. List the points to decide, each with a recommendation.
-2. Discuss them with the maintainer.
-3. Only then write the contract draft in `contracts/`.
+1. Write the tests from the contract's table, in their own pull request.
+2. Write the implementation, in another one.
 
-Points carried over from the router work:
+The contract has three open questions. Only the first matters for the tests:
+how a `ContractError` names the module, now that two contracts have a P1.
 
-- **Trailing-slash redirect.** `/about/` redirects to `/about`
-  ([0010](./decisions/0010-one-url-per-page-no-trailing-slash.md)). Still to
-  choose: status 308 (keeps the method and body of a POST) or 301. The query
-  string must be kept.
+Still to decide later:
+
 - **Files to patterns.** Where the adapter lives that turns `pages/` into
   route patterns, and how `index` files map to their directory's path.
-
-The rest are in [open questions](./open-questions.md) under "Pages, loaders
-and actions" and "Hooks, sessions and authorisation".
+- **Where `loader` and `action` live.** Needed before the Vite plugin. Request
+  handling does not depend on it, because it gets pages through a port.
 
 ## Loose ends
 
@@ -69,7 +66,8 @@ and actions" and "Hooks, sessions and authorisation".
 - Design is discussed in Japanese; everything in the repository is English.
 - Explain a term the first time it appears, with a small example. Terms that
   needed explaining so far: segment, percent-encoding, catch-all, optional
-  segment, branded type, status 308.
+  segment, branded type, status 308, status 405, CSRF,
+  open redirect.
 - Give a recommendation with each question, and say which points are real
   decisions and which can simply follow the draft.
 - Refer to a contract clause by what it says, not only by its number.

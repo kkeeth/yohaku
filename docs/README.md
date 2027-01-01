@@ -56,3 +56,9 @@ Decisions and contracts carry a status line.
 | [0014](./decisions/0014-tooling-pnpm-vitest-typescript.md) | Tooling: pnpm, Vitest and TypeScript | Accepted |
 | [0015](./decisions/0015-cheap-precondition-checks-stay-in-production.md) | Cheap precondition checks may stay in production | Accepted |
 | [0016](./decisions/0016-route-tables-are-checked-at-run-time.md) | Route tables are checked at run time | Accepted |
+| [0017](./decisions/0017-what-the-framework-owns.md) | What the framework owns and what the application owns | Accepted |
+| [0018](./decisions/0018-loaders-and-actions-return.md) | Loaders and actions return data or a Response | Accepted |
+| [0019](./decisions/0019-hooks-guard-route-patterns.md) | Hooks guard route patterns, and nothing runs before them | Accepted |
+| [0020](./decisions/0020-csrf-protection-is-on-by-default.md) | Protection against cross-site form posts is on by default | Accepted |
+| [0021](./decisions/0021-no-session-management.md) | The framework does not manage sessions | Accepted |
+| [0022](./decisions/0022-redirects-stay-on-the-site.md) | `redirect()` stays on the site unless told otherwise | Accepted |
