@@ -420,6 +420,10 @@ Each row becomes a test named after its clause. The pages are `/`, `/about`
    checked. Can wait for hydration, the first module that needs it.
 2. **Custom 404 and 500 pages.** Can wait for server rendering. Until then
    the bodies are plain text.
+3. **A `Response` that cannot be sent.** `Response.error()` stands for a
+   failed connection and has the status 0. Q15, Q20 and Q23 would make it the
+   answer. Recommended: handle it like a thrown error, so the status is 500
+   and `reportError` gets the cause.
 
 A development-only way to turn the check of Q11 off is noted under "Later" in
 the [open questions](../open-questions.md).

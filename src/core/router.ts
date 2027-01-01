@@ -158,7 +158,11 @@ export function matchRoute(table: RouteTable, pathname: string): Match | null {
     )
   }
   if (!pathname.startsWith('/')) {
-    throw new ContractError('router', 'P9', `pathname "${pathname}" must start with "/"`)
+    throw new ContractError(
+      'router',
+      'P9',
+      `pathname "${pathname}" must start with "/"`,
+    )
   }
   if (pathname.includes('?') || pathname.includes('#')) {
     throw new ContractError(

@@ -172,10 +172,12 @@ describe('createHandler: preconditions', () => {
     },
   )
 
-  test('P3: the error message names the offending pattern', () => {
-    expect(() => setup({ hooks: [guard(letThrough, '/amdin')] })).toThrow(
-      '/amdin',
-    )
+  test.each<[string, string, Setup]>([
+    ['P2', 'admin', { hooks: [guard(letThrough, 'admin')] }],
+    ['P3', '/amdin', { hooks: [guard(letThrough, '/amdin')] }],
+    ['P4', 'example.com', { trustedOrigins: ['example.com'] }],
+  ])('%s: the error message names the offending value', (_p, value, options) => {
+    expect(() => setup(options)).toThrow(`"${value}"`)
   })
 
   test.each([
@@ -603,7 +605,7 @@ describe('action and loader', () => {
     expect((await send('POST', '/login')).status).toBe(200)
   })
 
-  test('Q27-Q29: GET /about gives 200 and the rendered HTML', async () => {
+  test('Q27, Q28, Q29: GET /about gives 200 and the rendered HTML', async () => {
     const response = await setup().send('GET', '/about')
     expect(response.status).toBe(200)
     expect(await response.text()).toBe('<h1>/about</h1>')
@@ -855,6 +857,11 @@ describe('redirect', () => {
     },
   )
 
+  test('P7, P8: the error message names the offending value', () => {
+    expect(() => redirect('//evil.com')).toThrow('"//evil.com"')
+    expect(() => redirect('/a', { external: true })).toThrow('"/a"')
+  })
+
   test('P7, P8: violations are reported in production too', () => {
     vi.stubEnv('NODE_ENV', 'production')
     expectContractError('P7', () => redirect('//evil.com'))
@@ -902,13 +909,6 @@ describe('invariants', () => {
       reportError: () => {
         throw new Error('the log is full')
       },
-    })
-    expect((await send('GET', '/about')).status).toBe(500)
-  })
-
-  test('I1: a Response that cannot be sent gives a 500', async () => {
-    const { send } = setup({
-      pages: { '/about': { loader: () => Response.error() } },
     })
     expect((await send('GET', '/about')).status).toBe(500)
   })

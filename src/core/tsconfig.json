@@ -1,0 +1,7 @@
+{
+  // The core is pure: without the WebWorker library, `fetch` and the like are
+  // type errors here.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022"] },
+  "include": ["."]
+}

@@ -11,7 +11,7 @@ delete what is no longer true.
 | Module | Contract | Tests | Code |
 |---|---|---|---|
 | Router | Accepted | 106, all passing | `src/core/router.ts` |
-| Request handling | Accepted | 148, waiting for the code | types only, `src/application/request-handling.ts` |
+| Request handling | Accepted | 150, waiting for the code | types only, `src/application/request-handling.ts` |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
@@ -38,7 +38,9 @@ throw.
    `test` directly. Until then a test that passes is reported as an error,
    so this cannot be forgotten.
 
-The contract's two open questions can wait for the modules that need them.
+Ask the maintainer about the contract's third open question, a `Response`
+that cannot be sent. It needs a clause and a test. The other two can wait for
+the modules that need them.
 
 Still to decide later:
 
