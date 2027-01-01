@@ -255,13 +255,64 @@ describe('the handler: preconditions', () => {
     },
   )
 
-  test('P5, P6, P9: violations are reported in production too', async () => {
+  test.each([
+    ['GET', 'GET'],
+    ['GET', 'HEAD'],
+    ['HEAD', 'GET'],
+  ])(
+    'P10: one Response for a %s and a %s at the same time is an error',
+    async (...methods) => {
+      const shared = new Response('text')
+      const { send, reported } = setup({
+        pages: { '/about': { loader: () => shared } },
+      })
+      const responses = await Promise.all(
+        methods.map((method) => send(method, '/about')),
+      )
+      expect(responses.map(({ status }) => status)).toEqual([200, 500])
+      expect(await responses[0]?.text()).toBe(
+        methods[0] === 'GET' ? 'text' : '',
+      )
+      expect(reported).toHaveLength(1)
+      expectIsContractError('P10', reported[0]?.[0])
+    },
+  )
+
+  test('P10: a Response whose body has been read is an error', async () => {
+    const { send, reported } = setup({
+      pages: {
+        '/about': {
+          loader: async () => {
+            const response = new Response('text')
+            await response.text()
+            return response
+          },
+        },
+      },
+    })
+    expect((await send('GET', '/about')).status).toBe(500)
+    expectIsContractError('P10', reported[0]?.[0])
+  })
+
+  test('P10: a Response without a body can be returned again', async () => {
+    const shared = redirect('/')
+    const { send } = setup({ pages: { '/login': { action: () => shared } } })
+    expect((await send('POST', '/login')).status).toBe(303)
+    expect((await send('POST', '/login')).status).toBe(303)
+  })
+
+  test('P5, P6, P9, P10: violations are reported in production too', async () => {
     vi.stubEnv('NODE_ENV', 'production')
     const loader = setup({
       pages: { '/about': { loader: () => Response.error() } },
     })
     expect((await loader.send('GET', '/about')).status).toBe(500)
     expectIsContractError('P9', loader.reported[0]?.[0])
+    const shared = new Response('text')
+    const twice = setup({ pages: { '/about': { loader: () => shared } } })
+    await twice.send('GET', '/about')
+    await twice.send('GET', '/about')
+    expectIsContractError('P10', twice.reported[0]?.[0])
     const hook = setup({ hooks: [guard((() => false) as unknown as Hook)] })
     expect((await hook.send('GET', '/admin/users')).status).toBe(500)
     const action = setup({ pages: { '/login': { action: () => undefined } } })

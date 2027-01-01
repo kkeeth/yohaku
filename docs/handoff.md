@@ -11,7 +11,7 @@ delete what is no longer true.
 | Module | Contract | Tests | Code |
 |---|---|---|---|
 | Router | Accepted | 106, all passing | `src/core/router.ts` |
-| Request handling | Accepted | 154, all passing | `src/application/request-handling.ts` |
+| Request handling | Accepted | 159, all passing | `src/application/request-handling.ts` |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
@@ -42,10 +42,6 @@ Start from the threats and questions that are waiting for it:
   (T7 of the [threat model](./security.md)),
 - layouts, and pages for 404 and 500
   ([open questions](./open-questions.md)).
-
-Ask the maintainer about the third open question of the request-handling
-contract, one `Response` for several requests. It needs a clause, a test and a
-small change to the code.
 
 Still to decide later:
 
@@ -81,6 +77,10 @@ Still to decide later:
 - Give a recommendation with each question, and say which points are real
   decisions and which can simply follow the draft.
 - Refer to a contract clause by what it says, not only by its number.
+- Keep replies short and simple. Do not hedge, and do not explain at length
+  why something might be wrong.
+- Do not report CI runs or notifications one by one. Speak up when something
+  fails, when a decision is needed, or when a pull request can be merged.
 - One step per pull request: contract, then tests, then implementation.
 - Do not carry out steps that are hard to undo (publishing to npm, renaming)
   without asking.

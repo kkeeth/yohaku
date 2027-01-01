@@ -160,12 +160,22 @@ function isSameSiteProven(
   return origin !== null && (origin === url.origin || trusted.has(origin))
 }
 
-/** P9. */
-function checkedResponse(response: Response, from: string): Response {
+/**
+ * Checks P9 and P10. Piping locks the original body at once, so returning the
+ * same `Response` again is noticed even before the first body has been sent.
+ */
+function takeResponse(response: Response, from: string): Response {
   if (response.status === 0) {
     throw violation('P9', `${from} returned a Response with the status 0`)
   }
-  return response
+  if (response.body === null) return response
+  if (response.bodyUsed || response.body.locked) {
+    throw violation(
+      'P10',
+      `${from} returned a Response whose body is already used`,
+    )
+  }
+  return new Response(response.body.pipeThrough(new TransformStream()), response)
 }
 
 /**
@@ -238,7 +248,7 @@ export function createHandler(
       if (!covers(under, route)) continue
       const from = `hook under "${under}"`
       const result: unknown = await run(input)
-      if (result instanceof Response) return checkedResponse(result, from)
+      if (result instanceof Response) return takeResponse(result, from)
       if (result !== undefined) {
         throw violation('P5', `${from} returned ${describe(result)}`)
       }
@@ -249,7 +259,7 @@ export function createHandler(
     if (method === 'POST' && page.action) {
       const from = `action of "${route.pattern}"`
       const result = await page.action(input)
-      if (result instanceof Response) return checkedResponse(result, from)
+      if (result instanceof Response) return takeResponse(result, from)
       if (result === undefined) {
         throw violation('P6', `${from} returned nothing`)
       }
@@ -260,7 +270,7 @@ export function createHandler(
 
     const data = await page.loader?.(input)
     if (data instanceof Response) {
-      return checkedResponse(data, `loader of "${route.pattern}"`)
+      return takeResponse(data, `loader of "${route.pattern}"`)
     }
 
     const html = await render({ component: page.component, data, actionData })
