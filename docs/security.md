@@ -31,16 +31,16 @@ binding only through a contract or a decision record.
 | # | Threat | Handled by | State |
 |---|---|---|---|
 | T1 | Server code or secrets reach the client bundle | Constitution 1 | Decided; test comes with the Vite plugin |
-| T2 | One request sees another request's data | Constitution 4 | Decided; test comes with request handling |
+| T2 | One request sees another request's data | Constitution 4 | Decided; tested |
 | T3 | A public entry point nobody noticed | [0002](./decisions/0002-no-implicit-rpc.md) | Decided |
-| T4 | A guard is bypassed with another spelling of the URL | [Request-handling contract](./contracts/request-handling.md), Q12 and Q14 | Decided; test comes with request handling |
-| T5 | The trailing-slash redirect sends visitors to another site | [Request-handling contract](./contracts/request-handling.md), Q4 | Decided; test comes with request handling |
-| T6 | Another site submits a form as the visitor (CSRF) | [Request-handling contract](./contracts/request-handling.md), Q11 | Decided; test comes with request handling |
+| T4 | A guard is bypassed with another spelling of the URL | [Request-handling contract](./contracts/request-handling.md), Q12 and Q14 | Decided; tested |
+| T5 | The trailing-slash redirect sends visitors to another site | [Request-handling contract](./contracts/request-handling.md), Q4 | Decided; tested |
+| T6 | Another site submits a form as the visitor (CSRF) | [Request-handling contract](./contracts/request-handling.md), Q11 | Decided; tested |
 | T7 | User text runs as script in the page (XSS) | Server-rendering contract | **Open**: confirm what `@riotjs/ssr` escapes, in text and in attributes |
 | T8 | Island props break out of the `<script>` that carries them | Hydration contract | **Open**: `</script>` inside a string must stay data |
-| T9 | An error page shows a stack trace or a secret | [Request-handling contract](./contracts/request-handling.md), Q36 | Decided; test comes with request handling |
+| T9 | An error page shows a stack trace or a secret | [Request-handling contract](./contracts/request-handling.md), Q36 | Decided; tested |
 | T10 | A null character or a line break in a path reaches a file path, a header or a log | [Router contract](./contracts/router.md), Q11 | Decided |
-| T11 | A link decides where a redirect goes, for example `/login?next=https://evil.com` | [Request-handling contract](./contracts/request-handling.md), P7 | Decided; test comes with request handling |
+| T11 | A link decides where a redirect goes, for example `/login?next=https://evil.com` | [Request-handling contract](./contracts/request-handling.md), P7 | Decided; tested |
 
 ### T4. A guard is bypassed with another spelling of the URL
 

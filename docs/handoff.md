@@ -11,7 +11,7 @@ delete what is no longer true.
 | Module | Contract | Tests | Code |
 |---|---|---|---|
 | Router | Accepted | 106, all passing | `src/core/router.ts` |
-| Request handling | Accepted | 150, waiting for the code | types only, `src/application/request-handling.ts` |
+| Request handling | Accepted | 159, all passing | `src/application/request-handling.ts` |
 | Server rendering | not started | — | — |
 | Hydration | not started | — | — |
 | Vite plugin | not started | — | — |
@@ -26,21 +26,22 @@ delete what is no longer true.
 - The router tests, tooling and implementation were merged in pull
   request #5.
 
-## Next step: implement request handling
+## Next step: the contract for server rendering
 
-The [contract](./contracts/request-handling.md) and decisions 0017 to 0022
-were accepted on 2027-01-01. The tests are written, and
-`src/application/request-handling.ts` has the types and functions that only
-throw.
+Server rendering is the adapter behind the `render` port of the
+[request-handling contract](./contracts/request-handling.md): it turns a page
+component, its `data` and its `actionData` into an HTML document with
+`@riotjs/ssr`.
 
-1. Write the implementation in that file.
-2. In the test file, remove the line `const test = base.fails` and import
-   `test` directly. Until then a test that passes is reported as an error,
-   so this cannot be forgotten.
+1. Discuss the decisions with the maintainer, then draft the contract.
+2. Tests, then the implementation, each in its own pull request.
 
-Ask the maintainer about the contract's third open question, a `Response`
-that cannot be sent. It needs a clause and a test. The other two can wait for
-the modules that need them.
+Start from the threats and questions that are waiting for it:
+
+- what `@riotjs/ssr` escapes, and that it leaves `javascript:` in an `href`
+  (T7 of the [threat model](./security.md)),
+- layouts, and pages for 404 and 500
+  ([open questions](./open-questions.md)).
 
 Still to decide later:
 
@@ -76,6 +77,10 @@ Still to decide later:
 - Give a recommendation with each question, and say which points are real
   decisions and which can simply follow the draft.
 - Refer to a contract clause by what it says, not only by its number.
+- Keep replies short and simple. Do not hedge, and do not explain at length
+  why something might be wrong.
+- Do not report CI runs or notifications one by one. Speak up when something
+  fails, when a decision is needed, or when a pull request can be merged.
 - One step per pull request: contract, then tests, then implementation.
 - Do not carry out steps that are hard to undo (publishing to npm, renaming)
   without asking.
